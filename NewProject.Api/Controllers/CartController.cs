@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NewProject.Api.Data;
 using NewProject.Api.DTOs;
 using NewProject.Api.Models;
+using NewProject.Api.Services;
+using System.Security.Claims;
 
 namespace NewProject.Api.Controllers;
 
@@ -14,10 +15,17 @@ namespace NewProject.Api.Controllers;
 public class CartController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly OrderInvoiceEmailService _invoiceEmailService;
+    private readonly ILogger<CartController> _logger;
 
-    public CartController(AppDbContext db)
+    public CartController(
+        AppDbContext db,
+        OrderInvoiceEmailService invoiceEmailService,
+        ILogger<CartController> logger)
     {
         _db = db;
+        _invoiceEmailService = invoiceEmailService;
+        _logger = logger;
     }
 
     private int CustomerId =>
@@ -171,6 +179,7 @@ public class CartController : ControllerBase
     }
 
     // CHECKOUT
+
     [HttpPost("checkout")]
     public async Task<IActionResult> Checkout(
         CheckoutRequest request,
@@ -179,7 +188,12 @@ public class CartController : ControllerBase
         var cart = await GetOrCreateCart(ct);
 
         if (!cart.Items.Any())
-            return BadRequest(new { message = "Your cart is empty." });
+        {
+            return BadRequest(new
+            {
+                message = "Your cart is empty."
+            });
+        }
 
         decimal total = 0;
 
@@ -233,18 +247,52 @@ public class CartController : ControllerBase
 
         _db.CartItems.RemoveRange(cart.Items);
 
-        // EF Core SaveChanges executes these tracked changes
-        // in one database transaction.
+        // Save order in database
         await _db.SaveChangesAsync(ct);
+
+        // Send invoice email
+        bool invoiceEmailSent = false;
+
+        string? invoiceEmailError = null;
+
+        try
+        {
+            await _invoiceEmailService.SendOrderInvoiceAsync(
+                order.Id,
+                ct);
+
+            invoiceEmailSent = true;
+        }
+        catch (Exception ex)
+        {
+            invoiceEmailError = ex.ToString();
+
+            _logger.LogError(
+                ex,
+                "Invoice email failed for order {OrderId}",
+                order.Id);
+        }
 
         return Ok(new
         {
             message = "Order placed successfully.",
             orderId = order.Id,
             orderNumber = order.OrderNumber,
-            total = order.TotalAmount
+            total = order.TotalAmount,
+
+            invoiceEmailSent = invoiceEmailSent,
+
+            invoiceMessage = invoiceEmailSent
+        ? "Invoice sent to your email."
+        : "Invoice email failed.",
+
+            invoiceEmailError = invoiceEmailError
         });
     }
+
+
+
+
 
     private static CartDto ToDto(Cart cart)
     {

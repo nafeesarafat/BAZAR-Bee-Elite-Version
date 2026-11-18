@@ -35,6 +35,7 @@ public class AuthService
         Convert.ToHexString(
             SHA256.HashData(Encoding.UTF8.GetBytes(code)));
 
+    // generate a random 6 digit code
     private static string GenerateCode() =>
         RandomNumberGenerator.GetInt32(0, 1000000)
             .ToString("D6");
@@ -315,9 +316,6 @@ public class AuthService
 
         return "Password reset successfully. Please log in.";
     }
-
-
-
 
 
     /// create JWT token for authenticated user ///

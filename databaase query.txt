@@ -1,0 +1,60 @@
+
+SET XACT_ABORT ON;
+
+BEGIN TRANSACTION;
+
+INSERT INTO Categories
+(
+    Name,
+    Description,
+    IsActive
+)
+SELECT
+    NewCategories.Name,
+    NewCategories.Description,
+    1
+FROM
+(
+    VALUES
+    (
+        'Mobile Phones',
+        'Explore the latest smartphones and mobile devices.'
+    ),
+    (
+        'Laptops & Computers',
+        'Discover laptops, desktops and computing devices.'
+    ),
+    (
+        'Audio & Headphones',
+        'Explore headphones, earbuds and speakers.'
+    ),
+    (
+        'Smart Watches',
+        'Discover smartwatches and wearable technology.'
+    ),
+    (
+        'Accessories',
+        'Find chargers, cables and mobile accessories.'
+    ),
+    (
+        'Home Appliances',
+        'Explore modern kitchen and home appliances.'
+    ),
+    (
+        'Fashion & Lifestyle',
+        'Discover fashion and lifestyle products.'
+    ),
+    (
+        'Cameras',
+        'Explore digital cameras and photography equipment.'
+    )
+) AS NewCategories(Name, Description)
+
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM Categories AS Existing
+    WHERE Existing.Name = NewCategories.Name
+);
+
+COMMIT TRANSACTION;

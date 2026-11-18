@@ -71,6 +71,11 @@ public class CheckoutModel : PageModel
                 Input, Token!, ct);
 
             TempData["OrderNumber"] = result.OrderNumber;
+            TempData["InvoiceEmailSent"] = result.InvoiceEmailSent;
+            if (!result.InvoiceEmailSent)
+            {
+                TempData["InvoiceMessage"] = result.InvoiceMessage;
+            }
 
             return RedirectToPage("/Order");
         }

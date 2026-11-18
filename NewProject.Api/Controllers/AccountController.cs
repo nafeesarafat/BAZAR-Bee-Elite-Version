@@ -1,9 +1,10 @@
-﻿using System.Security.Claims;
+﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NewProject.Api.Data;
 using NewProject.Api.DTOs;
+using System.Security.Claims;
 
 namespace NewProject.Api.Controllers;
 
@@ -19,53 +20,45 @@ public class AccountController : ControllerBase
         _db = db;
     }
 
-    private int CustomerId =>
-        int.Parse(User.FindFirstValue(
+    [HttpGet("me")]
+    public async Task<IActionResult> GetProfile()
+    {
+        int id = int.Parse(User.FindFirstValue(
             ClaimTypes.NameIdentifier)!);
 
-    // GET PROFILE
-    [HttpGet("me")]
-    public async Task<IActionResult> GetProfile(
-        CancellationToken ct)
-    {
-        var user = await _db.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                x => x.Id == CustomerId, ct);
+        var user = await _db.Users.FindAsync(id);
 
         if (user == null)
             return NotFound();
 
         return Ok(new
         {
-            user.Id,
-            user.FullName,
-            user.Email,
-            user.CreatedAt
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email,
+            CreatedAt = user.CreatedAt
         });
     }
 
-    // UPDATE PROFILE
     [HttpPut("me")]
-    public async Task<IActionResult> UpdateProfile(
-        UpdateProfileRequest request,
-        CancellationToken ct)
+    public async Task<IActionResult> UpdateProfile(UpdateProfileRequest request)
     {
-        var user = await _db.Users.FindAsync(
-            new object[] { CustomerId }, ct);
+        int id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var user = await _db.Users.FindAsync(id);
 
         if (user == null)
             return NotFound();
 
         user.FullName = request.FullName.Trim();
 
-        await _db.SaveChangesAsync(ct);
+        await _db.SaveChangesAsync();
 
         return Ok(new
         {
-            message = "Profile updated successfully.",
-            user.FullName,
-            user.Email
+            Message = "Profile updated successfully.",
+            FullName = user.FullName,
+            Email = user.Email
         });
     }
 }

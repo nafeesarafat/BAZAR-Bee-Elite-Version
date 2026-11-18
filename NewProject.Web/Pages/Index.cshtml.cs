@@ -37,51 +37,47 @@ public class IndexModel : PageModel
     public string GetImageUrl(string? path)
         => _products.ImageUrl(path);
 
-    public string GetCategoryIcon(string? categoryName)
+
+    public string GetCategoryImage(string? categoryName)
     {
-        var name = categoryName?.ToLowerInvariant() ?? "";
+        if (string.IsNullOrWhiteSpace(categoryName))
+            return "/images/categories/default.png";
 
-        if (name.Contains("mobile") || name.Contains("phone"))
-            return "smartphone";
-
-        if (name.Contains("laptop") || name.Contains("computer"))
-            return "laptop";
+        string name = categoryName.ToLowerInvariant();
 
         if (name.Contains("headphone") || name.Contains("audio"))
-            return "headphones";
+            return "/images/categories/audio.png";
+
+
+        if (name.Contains("mobile") || name.Contains("phone"))
+            return "/images/categories/mobile.png";
+
+        if (name.Contains("laptop") || name.Contains("computer"))
+            return "/images/categories/laptops.png";
 
         if (name.Contains("watch"))
-            return "watch";
+            return "/images/categories/smartwatch.png";
 
         if (name.Contains("accessor"))
-            return "cable";
+            return "/images/categories/accessories.png";
 
         if (name.Contains("home") || name.Contains("appliance"))
-            return "house";
+            return "/images/categories/home-appliances.png";
 
         if (name.Contains("fashion") || name.Contains("cloth"))
-            return "shirt";
+            return "/images/categories/fashion.png";
 
         if (name.Contains("camera"))
-            return "camera";
+            return "/images/categories/camera.png";
 
-        return "package";
+        return "/images/categories/default.png";
     }
+
+
 
     public async Task<IActionResult> OnGetAsync(
         CancellationToken ct)
     {
-        string? role =
-            HttpContext.Session.GetString("UserRole");
-
-        if (string.Equals(
-            role,
-            "Admin",
-            StringComparison.OrdinalIgnoreCase))
-        {
-            return RedirectToPage("/Dashboard");
-        }
-
         try
         {
             Products = await _shopping.GetProductsAsync(
@@ -92,7 +88,8 @@ public class IndexModel : PageModel
         }
         catch (HttpRequestException)
         {
-            ErrorMessage = "Unable to load products. Please try again later.";
+            ErrorMessage =
+                "Unable to load products. Please try again later.";
         }
 
         try
@@ -101,13 +98,12 @@ public class IndexModel : PageModel
         }
         catch (HttpRequestException)
         {
-            // Homepage products remain available even
-            // when category loading fails.
             Categories = [];
         }
 
         return Page();
     }
+
 
     public async Task<IActionResult> OnPostAddToCartAsync(
         int productId,

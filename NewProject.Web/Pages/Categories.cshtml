@@ -6,42 +6,72 @@
     Layout = "_StoreLayout";
 }
 
-<div class="shopping-page">
+<div class="store-container category-page">
 
-    <div class="shopping-heading">
-        <h1>Shop by Category</h1>
-        <p>Explore our product collections.</p>
-    </div>
+    <section class="category-section">
 
-    <div class="shopping-grid">
+        <div class="section-heading category-page-heading">
 
-        @foreach (var category in Model.Categories)
-        {
-            <a asp-page="/Index"
-               asp-route-categoryId="@category.Id"
-               asp-fragment="products"
-               class="shopping-card">
+            <div>
+                <span class="category-eyebrow">EXPLORE BAZAR-Bee</span>
 
-                <div class="shopping-card-icon">
-                    <i data-lucide="grid-2x2"></i>
-                </div>
-
-                <h3>@category.Name</h3>
+                <h2>Shop by Category</h2>
 
                 <p>
-                    @(category.Description ?? "Explore products")
+                    Discover products from your favorite categories.
+                </p>
+            </div>
+
+            <a asp-page="/Index"
+               class="view-all-link">
+                Back to Home
+                <i data-lucide="arrow-right"></i>
+            </a>
+
+        </div>
+
+        @if (Model.Categories.Count > 0)
+        {
+            <div class="category-grid">
+
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-page="/Products"
+                       asp-route-CategoryId="@category.Id"
+                       class="category-card">
+
+                        <div class="category-image">
+                            <img src="@Model.GetCategoryImage(category.Name)"
+                                 alt="@category.Name"
+                                 loading="lazy" />
+                        </div>
+
+                        <span>@category.Name</span>
+
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-products">
+
+                <i data-lucide="package-open"></i>
+
+                <h3>No categories available</h3>
+
+                <p>
+                    Categories will appear here when they are available.
                 </p>
 
-                <span>Explore products →</span>
+                <a asp-page="/Index" class="primary-button">
+                    Back to Home
+                </a>
 
-            </a>
+            </div>
         }
 
-    </div>
-
-    @if (!Model.Categories.Any())
-    {
-        <p>No categories available.</p>
-    }
+    </section>
 
 </div>

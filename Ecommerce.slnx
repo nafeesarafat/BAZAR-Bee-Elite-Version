@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
   <Project Path="NewProject.Api/NewProject.Api.csproj" />
   <Project Path="NewProject.Web/NewProject.Ui.csproj" />
 </Solution>

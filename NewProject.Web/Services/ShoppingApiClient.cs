@@ -19,7 +19,7 @@ public class ShoppingApiClient
         if (string.IsNullOrWhiteSpace(path))
             return "";
 
-        if (Uri.TryCreate(path, UriKind.Absolute, out var absolute))
+        if (Uri.TryCreate(path, UriKind.Absolute, out var absolute))  //check kore absolute kina url
             return absolute.ToString();
 
         return new Uri(
@@ -61,7 +61,7 @@ public class ShoppingApiClient
         if (!string.IsNullOrWhiteSpace(search))
         {
             query.Add(
-                $"search={Uri.EscapeDataString(search)}");
+                $"search={Uri.EscapeDataString(search)}");  // search er value query parameter hishebe add hoy
         }
 
         string url = "api/products";
@@ -279,7 +279,7 @@ public class ShoppingApiClient
         }
         catch
         {
-            // Use fallback message.
+            // 
         }
 
         throw new HttpRequestException(
@@ -296,7 +296,16 @@ public class ShoppingApiClient
 public class CheckoutResult
 {
     public string Message { get; set; } = "";
+
     public int OrderId { get; set; }
+
     public string OrderNumber { get; set; } = "";
+
     public decimal Total { get; set; }
+
+    public bool InvoiceEmailSent { get; set; }
+
+    public string InvoiceMessage { get; set; } = "";
+
+    public string? InvoiceEmailError { get; set; }
 }

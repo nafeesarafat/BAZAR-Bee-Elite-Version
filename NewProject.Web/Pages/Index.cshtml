@@ -4,6 +4,23 @@
 @{
     ViewData["Title"] = "Home";
     Layout = "_StoreLayout";
+
+    var popularBrands = new[]
+
+    {
+        new { Name = "Samsung", Icon = "samsung", Color = "1428A0" },
+        new { Name = "Apple", Icon = "apple", Color = "000000" },
+        new { Name = "Xiaomi", Icon = "xiaomi", Color = "FF6900" },
+        new { Name = "Sony", Icon = "sony", Color = "000000" },
+        new { Name = "HP", Icon = "hp", Color = "0096D6" },
+        new { Name = "Dell", Icon = "dell", Color = "007DB8" },
+        new { Name = "Lenovo", Icon = "lenovo", Color = "E2231A" },
+        new { Name = "Nike", Icon = "nike", Color = "111111" },
+        new { Name = "Adidas", Icon = "adidas", Color = "000000" },
+        new { Name = "Puma", Icon = "puma", Color = "000000" },
+        new { Name = "Zara", Icon = "zara", Color = "111111" },
+        new { Name = "Panasonic", Icon = "panasonic", Color = "0041C0" }
+    };
 }
 
 <div class="store-container">
@@ -24,7 +41,7 @@
 
             <p>
                 Shop the latest trends with unbeatable prices.
-                Discover your favorite products at Pickaboo.
+                Discover your favorite products at BAZAR-Bee.
             </p>
 
             <a href="#products" class="primary-button">
@@ -34,7 +51,7 @@
         </div>
 
         <div class="hero-visual">
-            <img src="~/images/hero-products.png"
+            <img src="~/images/Sleek Tech Gear Flat Lay.png"
                  alt="Featured electronics"
                  asp-append-version="true" />
         </div>
@@ -69,15 +86,19 @@
             {
                 @foreach (var category in Model.Categories)
                 {
-                    <a asp-page="/Index"
+                    <a asp-page="/Products"
                        asp-route-CategoryId="@category.Id"
+
                        class="category-card">
 
                         <div class="category-image">
-                            <i data-lucide="@Model.GetCategoryIcon(category.Name)"></i>
+                            <img src="@Model.GetCategoryImage(category.Name)"
+                                 alt="@category.Name"
+                                 loading="lazy" />
                         </div>
 
                         <span>@category.Name</span>
+
                     </a>
                 }
             }
@@ -87,6 +108,7 @@
                     <div class="category-image">
                         <i data-lucide="grid-2x2"></i>
                     </div>
+
                     <span>Explore Categories</span>
                 </a>
             }
@@ -96,13 +118,21 @@
     </section>
 
 
-    <!-- PROMOTIONAL BANNERS -->
+    <!-- FIRST PROMOTIONAL BANNER -->
     <section class="promo-grid">
 
         <div class="promo-card promo-purple">
 
+            <img src="~/images/Promotions/BAZAR-Bee Neon Tech Showcase.png"
+                 alt="Seasonal Collection"
+                 class="promo-image"
+                 asp-append-version="true" />
+
             <div class="promo-copy">
-                <span class="promo-label">Seasonal Collection</span>
+
+                <span class="promo-label">
+                    Seasonal Collection
+                </span>
 
                 <h2>
                     Big Savings
@@ -116,37 +146,55 @@
                     Shop Deals
                     <i data-lucide="arrow-right"></i>
                 </a>
-            </div>
 
-            <div class="promo-decoration">
-                <i data-lucide="laptop"></i>
             </div>
 
         </div>
 
+    </section>
 
-        <div class="promo-card promo-neutral">
+    <!-- POPULAR BRANDS SECTION -->
+    <section class="brands-section">
 
-            <div class="promo-copy">
-                <span class="promo-label">New Collection</span>
+        <div class="section-heading">
 
-                <h2>
-                    Explore
-                    <br />
-                    The Best
-                </h2>
-
-                <p>Quality products. Better experience.</p>
-
-                <a href="#products" class="primary-button small-button">
-                    Shop Now
-                    <i data-lucide="arrow-right"></i>
-                </a>
+            <div>
+                <h2>Popular Brands</h2>
+                <p>Shop from your favorite brands.</p>
             </div>
 
-            <div class="promo-decoration">
-                <i data-lucide="headphones"></i>
-            </div>
+            <a asp-page="/Brands" class="view-all-link">
+                View All Brands
+                <i data-lucide="arrow-right"></i>
+            </a>
+
+        </div>
+
+        <div class="brands-grid">
+
+            @foreach (var brand in popularBrands)
+            {
+                <div class="brand-card">
+
+                    <div class="brand-logo">
+
+                        <img src="@($"https://cdn.simpleicons.org/{brand.Icon}/{brand.Color}")"
+                             alt="@($"{brand.Name} logo")"
+                             loading="lazy"
+                             onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
+
+                        <span class="brand-logo-fallback" hidden>
+                            @brand.Name
+                        </span>
+
+                    </div>
+
+                    <span class="brand-name">
+                        @brand.Name
+                    </span>
+
+                </div>
+            }
 
         </div>
 
@@ -251,10 +299,11 @@
                                 @product.Name
                             </h3>
 
+
                             <div class="product-bottom">
 
                                 <span class="product-price">
-                                    ৳ @product.Price.ToString("N0")
+                                    ৳ @product.Price.ToString("N2") 
                                 </span>
 
                                 <span class="product-stock @(product.StockQuantity <= 0 ? "out-of-stock" : "")">
@@ -264,6 +313,7 @@
                                 </span>
 
                             </div>
+
 
                             <form method="post"
                                   asp-page-handler="AddToCart"
@@ -306,6 +356,42 @@
 
             </div>
         }
+
+    </section>
+
+
+    <!-- SECOND PROMOTIONAL BANNER -->
+    <section class="promo-grid">
+
+        <div class="promo-card promo-neutral">
+
+            <img src="~/images/Promotions/Modern Tech And Lifestyle Collection.png"
+                 alt="New Collection"
+                 class="promo-image"
+                 asp-append-version="true" />
+
+            <div class="promo-copy">
+
+                <span class="promo-label">
+                    New Collection
+                </span>
+
+                <h2>
+                    Explore
+                    <br />
+                    The Best
+                </h2>
+
+                <p>Quality products. Better experience.</p>
+
+                <a href="#products" class="primary-button small-button">
+                    Shop Now
+                    <i data-lucide="arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
 
     </section>
 

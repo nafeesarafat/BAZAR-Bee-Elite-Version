@@ -23,7 +23,7 @@ public class DashboardModel : PageModel
     public string GetImageUrl(string? path)
         => _products.ImageUrl(path);
 
-    [BindProperty(SupportsGet = true)]
+    [BindProperty(SupportsGet = true)] // url link
     public string? Search { get; set; }
 
     [BindProperty(SupportsGet = true)]
@@ -53,7 +53,7 @@ public class DashboardModel : PageModel
                     .Where(p =>
                         p.Name.Contains(
                             Search,
-                            StringComparison.OrdinalIgnoreCase)) //ignore the uppercase lower case
+                            StringComparison.OrdinalIgnoreCase)) //
                     .ToList();
             }
 

@@ -25,7 +25,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - Pickaboo</title>
+    <title>@ViewData["Title"] - BAZAR-Bee</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,11 +39,20 @@
     <link rel="stylesheet"
           href="~/css/store-shopping.css"
           asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-brands.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-home.css"
+          asp-append-version="true" />
+ 
 </head>
 
 <body class="store-body">
 
-    <!-- HEADER -->
+    <!-- header -->
     <header class="store-header">
 
         <div class="header-inner">
@@ -52,24 +61,26 @@
                 <span class="logo-icon">
                     <i data-lucide="shopping-bag"></i>
                 </span>
-                Pickaboo
+                BAZAR-Bee
             </a>
 
-
+            @* Navbar part *@
             <nav class="main-navigation">
 
                 <a asp-page="/Index" class="nav-link active">
                     Home
                 </a>
 
-                <a asp-page="/Index"
-                   asp-fragment="products"
-                   class="nav-link">
+                <a asp-page="/Products" class="nav-link">
                     Products
                 </a>
 
                 <a asp-page="/Categories" class="nav-link">
                     Categories
+                </a>
+
+                <a asp-page="/Brands" class="nav-link">
+                    Brands
                 </a>
 
                 <a asp-page="/Index"
@@ -86,6 +97,7 @@
 
             </nav>
 
+            @* search*@
 
             <form method="get"
                   asp-page="/Index"
@@ -115,6 +127,11 @@
                         <i data-lucide="user-round"></i>
                     </a>
 
+                    @if (!string.IsNullOrWhiteSpace(userName))  // show account name along
+                    {
+                        <span class="account-name">@userName</span>
+                    }
+
                     <a asp-page="/Cart"
                        class="icon-action cart-action"
                        title="Shopping Cart">
@@ -128,6 +145,11 @@
                        title="Admin Dashboard">
                         <i data-lucide="layout-dashboard"></i>
                     </a>
+
+                    @if (!string.IsNullOrWhiteSpace(userName))  // show account name along
+                    {
+                        <span class="account-name">@userName</span>
+                    }
                 }
                 else
                 {
@@ -143,15 +165,19 @@
         </div>
 
 
-        <!-- MOBILE NAVIGATION -->
+        <!-- mobile navigation -->
         <nav class="mobile-navigation">
 
             <a asp-page="/Index">Home</a>
 
             <a asp-page="/Categories">Categories</a>
 
-            <a asp-page="/Index" asp-fragment="products">
+            <a asp-page="/Products">
                 Products
+            </a>
+
+            <a asp-page="/Brands" class="nav-link">
+                Brands
             </a>
 
             @if (isCustomer)
@@ -168,14 +194,12 @@
 
     </header>
 
-
-    <!-- MAIN CONTENT -->
     <main>
         @RenderBody()
     </main>
 
 
-    <!-- FOOTER -->
+    <!-- footer -->
     <footer class="store-footer" id="contact">
 
         <div class="footer-inner">
@@ -186,7 +210,7 @@
                     <span class="logo-icon">
                         <i data-lucide="shopping-bag"></i>
                     </span>
-                    Pickaboo
+                    BAZAR-Bee
                 </a>
 
                 <p>
@@ -202,7 +226,7 @@
                 <h4>Quick Links</h4>
 
                 <a asp-page="/Index">Home</a>
-                <a asp-page="/Index" asp-fragment="products">Products</a>
+                <a asp-page="/Products">Products</a>
                 <a asp-page="/Categories">Categories</a>
                 <a asp-page="/Brands">Brands</a>
 
@@ -228,6 +252,7 @@
             </div>
 
 
+
             <div class="footer-column">
 
                 <h4>Information</h4>
@@ -243,11 +268,11 @@
 
         <div class="footer-bottom">
             <p>
-                © @DateTime.UtcNow.Year Pickaboo.
+                © @DateTime.UtcNow.Year BAZAR-Bee.
                 All rights reserved.
             </p>
 
-            <span>Designed for better shopping.</span>
+            <span>Nafis Arafat created this for better shopping.</span>
         </div>
 
     </footer>
@@ -264,6 +289,6 @@
                 }
             });
     </script>
-
+    
 </body>
 </html>

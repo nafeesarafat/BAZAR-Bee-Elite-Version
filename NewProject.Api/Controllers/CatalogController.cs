@@ -18,7 +18,7 @@ public class CatalogController : ControllerBase
         _db = db;
     }
 
-    // PUBLIC: GET CATEGORIES
+    // GET CATEGORIES
     [AllowAnonymous]
     [HttpGet("categories")]
     public async Task<IActionResult> GetCategories(
@@ -39,7 +39,7 @@ public class CatalogController : ControllerBase
         return Ok(result);
     }
 
-    // PUBLIC: GET BRANDS
+    // GET BRANDS
     [AllowAnonymous]
     [HttpGet("brands")]
     public async Task<IActionResult> GetBrands(
@@ -60,7 +60,11 @@ public class CatalogController : ControllerBase
         return Ok(result);
     }
 
-    // ADMIN: CREATE CATEGORY
+
+
+    // ADMIN
+
+    // CREATE CATEGORY
     [Authorize(Roles = "Admin")]
     [HttpPost("admin/categories")]
     public async Task<IActionResult> CreateCategory(
@@ -95,7 +99,7 @@ public class CatalogController : ControllerBase
         });
     }
 
-    // ADMIN: CREATE BRAND
+    // CREATE BRAND
     [Authorize(Roles = "Admin")]
     [HttpPost("admin/brands")]
     public async Task<IActionResult> CreateBrand(

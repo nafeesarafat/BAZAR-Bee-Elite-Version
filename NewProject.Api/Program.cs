@@ -6,12 +6,42 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NewProject.Api.Data;
 using NewProject.Api.Services;
+using Microsoft.OpenApi.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -24,6 +54,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<GmailEmailSender>();
 builder.Services.AddScoped<AdminAccountSeeder>();
+
+// invoice service
+builder.Services.AddScoped<InvoicePdfService>();
+builder.Services.AddScoped<OrderInvoiceEmailService>();
+
 // jwt
 string jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT key is missing.");
@@ -62,9 +97,15 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Create built-in admin account if it does not exist
+// Apply pending schema changes before the startup seeder queries the database.
 using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    await db.Database.MigrateAsync();
+
+    // Create built-in admin account if it does not exist.
     var seeder = scope.ServiceProvider
         .GetRequiredService<AdminAccountSeeder>();
 

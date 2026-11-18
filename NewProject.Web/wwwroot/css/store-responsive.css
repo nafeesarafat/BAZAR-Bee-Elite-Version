@@ -60,7 +60,7 @@
     }
 
     .hero-visual {
-        width: 54%;
+        width: auto;
     }
 
     .product-grid {
@@ -141,7 +141,7 @@
     .hero-visual {
         top: auto;
         bottom: 0;
-        width: 100%;
+        width: auto;
         height: 48%;
     }
 
@@ -258,5 +258,27 @@
 
     .add-cart-button {
         font-size: 10px;
+    }
+}
+@media (max-width: 600px) {
+
+    .hero-banner {
+        min-height: 390px;
+        align-items: flex-start;
+    }
+
+    .hero-visual {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+    }
+
+        .hero-visual img {
+            object-position: center;
+        }
+
+    .hero-copy {
+        width: 100%;
     }
 }

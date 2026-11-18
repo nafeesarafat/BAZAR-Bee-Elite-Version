@@ -42,6 +42,17 @@
             </div>
 
         </div>
+
+        @if (TempData["InvoiceEmailSent"]?.ToString() == "False")
+        {
+            <div class="shopping-notice warning-notice">
+                <i data-lucide="mail-warning"></i>
+                <div>
+                    <strong>Invoice email was not sent.</strong>
+                    <p>@TempData["InvoiceMessage"] Please check the server email configuration.</p>
+                </div>
+            </div>
+        }
     }
 
 

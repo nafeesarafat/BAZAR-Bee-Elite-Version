@@ -36,7 +36,7 @@ public class ProductFormModel : PageModel
 
     public List<BrandDto> Brands { get; private set; } = [];
 
-    // GET: ADD OR EDIT PRODUCT
+    // ADD OR EDIT PRODUCT
     public async Task<IActionResult> OnGetAsync(
         int? id,
         CancellationToken ct)

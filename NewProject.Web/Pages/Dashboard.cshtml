@@ -22,7 +22,7 @@
         <a asp-page="/Index"
            class="sidebar-brand">
 
-            Pickaboo <span>Admin</span>
+            BAZAR-Bee <span>Admin</span>
 
         </a>
 
@@ -41,6 +41,7 @@
 
                 <div class="user-avatar">
                     @(!string.IsNullOrWhiteSpace(Model.FullName)
+
     ? Model.FullName.Substring(0, 1).ToUpperInvariant()
     : "A")
                 </div>

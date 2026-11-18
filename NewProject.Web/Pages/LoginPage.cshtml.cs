@@ -65,13 +65,14 @@ public class LoginPageModel : AuthPageModel
             HttpContext.Session.SetString(
                 "UserRole", role);
 
-            // Admin goes to Admin Dashboard
+            // 
             if (isAdmin)
             {
                 return RedirectToPage("/Dashboard");
             }
 
-            // Customer goes to Customer Homepage
+            //
+
             return RedirectToPage("/Index");
         }
         catch (HttpRequestException)
