@@ -61,7 +61,7 @@ public class InvoicePdfService
                             .Column(left =>
                             {
                                 left.Item()
-                                    .Text("BAZAR-Bee")
+                                    .Text("NOYA")
                                     .FontSize(22)
                                     .Bold()
                                     .FontColor("#FFFFFF");
@@ -267,7 +267,7 @@ public class InvoicePdfService
                         column.Item()
                             .PaddingTop(15)
                             .AlignCenter()
-                            .Text("Thank you for shopping with BAZAR-Bee!")
+                            .Text("Thank you for shopping with NOYA!")
                             .FontSize(12)
                             .Bold()
                             .FontColor("#5B55D9");

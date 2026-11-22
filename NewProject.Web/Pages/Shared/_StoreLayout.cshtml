@@ -1,4 +1,6 @@
 @using Microsoft.AspNetCore.Http
+@using NewProject.UI.Models
+@inject NewProject.UI.Services.ShoppingApiClient ShoppingApi
 
 @{
     var token = Context.Session.GetString("AuthToken");
@@ -16,6 +18,25 @@
             StringComparison.OrdinalIgnoreCase);
 }
 
+@{
+    List<CategoryDto> navCategories = [];
+    List<BrandDto> navBrands = [];
+
+    try
+    {
+        navCategories = await ShoppingApi.GetCategoriesAsync(
+            Context.RequestAborted);
+
+        navBrands = await ShoppingApi.GetBrandsAsync(
+            Context.RequestAborted);
+    }
+    catch (HttpRequestException)
+    {
+        navCategories = [];
+        navBrands = [];
+    }
+}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -25,7 +46,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - BAZAR-Bee</title>
+    <title>@ViewData["Title"] - NOYA</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,6 +68,10 @@
     <link rel="stylesheet"
           href="~/css/store-home.css"
           asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-footer.css"
+          asp-append-version="true" />
  
 </head>
 
@@ -57,14 +82,43 @@
 
         <div class="header-inner">
 
-            <a asp-page="/Index" class="store-logo">
-                <span class="logo-icon">
-                    <i data-lucide="shopping-bag"></i>
-                </span>
-                BAZAR-Bee
-            </a>
+            
+            @* <a asp-page="/Index" class="store-logo">
+                <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
+                     alt="NOYA - Fresh and Modern"
+                     class="noya-logo" />
+            </a> *@
 
-            @* Navbar part *@
+            
+            <div class="noya-festive-brand">
+
+                <!-- Left Bengali decoration -->
+                <div class="boishakh-decoration left-decoration"
+                     aria-hidden="true">
+                    <span class="folk-flower">✿</span>
+                    <span class="folk-star">✦</span>
+                    <span class="folk-dot">●</span>
+                </div>
+
+                <a asp-page="/Index" class="store-logo">
+                    <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
+                         alt="NOYA - Fresh and Modern"
+                         class="noya-logo" />
+                </a>
+
+                <!-- Right Bengali decoration -->
+                <div class="boishakh-decoration right-decoration"
+                     aria-hidden="true">
+                    <span class="folk-flower">❀</span>
+                    <span class="folk-star">✧</span>
+                    <span class="folk-dot">●</span>
+                </div>
+
+            </div>
+
+
+
+            @* Navabar *@
             <nav class="main-navigation">
 
                 <a asp-page="/Index" class="nav-link active">
@@ -75,13 +129,68 @@
                     Products
                 </a>
 
-                <a asp-page="/Categories" class="nav-link">
-                    Categories
-                </a>
+                @* Categories Dropdown *@
+                <div class="nav-dropdown">
 
-                <a asp-page="/Brands" class="nav-link">
-                    Brands
-                </a>
+                    <a asp-page="/Categories" class="nav-link">
+                        Categories
+                        <i data-lucide="chevron-down"></i>
+                    </a>
+
+                    <div class="nav-dropdown-menu">
+
+                        <a asp-page="/Categories"
+                           class="dropdown-item dropdown-all">
+                            All Categories
+                        </a>
+
+                        @foreach (var category in navCategories)
+                        {
+                            <a asp-page="/Products"
+                               asp-route-CategoryId="@category.Id"
+                               class="dropdown-item">
+
+                                @category.Name
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+
+
+
+
+                @* Brands Dropdown *@
+                <div class="nav-dropdown">
+
+                    <a asp-page="/Brands" class="nav-link">
+                        Brands
+                        <i data-lucide="chevron-down"></i>
+                    </a>
+
+                    <div class="nav-dropdown-menu">
+
+                        <a asp-page="/Brands"
+                           class="dropdown-item dropdown-all">
+                            All Brands
+                        </a>
+
+                        @foreach (var brand in navBrands)
+                        {
+                            <a asp-page="/Products"
+                               asp-route-BrandId="@brand.Id"
+                               class="dropdown-item">
+
+                                @brand.Name
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
 
                 <a asp-page="/Index"
                    asp-fragment="about"
@@ -96,6 +205,8 @@
                 </a>
 
             </nav>
+
+
 
             @* search*@
 
@@ -199,18 +310,91 @@
     </main>
 
 
-    <!-- footer -->
-    <footer class="store-footer" id="contact">
 
+    <!-- Footer -->
+
+    <footer class="store-footer noya-heritage-footer" id="contact">
+
+        <!-- Subtle Bengali corner decorations -->
+        <div class="footer-corner footer-corner-left"
+             aria-hidden="true"></div>
+
+        <div class="footer-corner footer-corner-right"
+             aria-hidden="true"></div>
+
+        <!-- Animated Kite -->
+        <div class="noya-kite" aria-hidden="true">
+
+            <svg viewBox="0 0 120 190"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <defs>
+                    <linearGradient id="kiteGradient"
+                                    x1="0" y1="0"
+                                    x2="1" y2="1">
+                        <stop offset="0%" stop-color="#E94B43" />
+                        <stop offset="48%" stop-color="#F4A340" />
+                        <stop offset="100%" stop-color="#269B69" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Kite body -->
+                <path d="M60 5 L112 55 L60 105 L8 55 Z"
+                      fill="url(#kiteGradient)"
+                      stroke="#263D32"
+                      stroke-width="1.5" />
+
+                <!-- Kite sections -->
+                <path d="M60 5 L60 105"
+                      stroke="#FFFFFF"
+                      stroke-width="1.5"
+                      opacity=".85" />
+
+                <path d="M8 55 L112 55"
+                      stroke="#FFFFFF"
+                      stroke-width="1.5"
+                      opacity=".85" />
+
+                <path d="M60 5 L112 55 L60 55 Z"
+                      fill="#E94B43"
+                      opacity=".75" />
+
+                <path d="M60 55 L60 105 L8 55 Z"
+                      fill="#269B69"
+                      opacity=".65" />
+
+                <!-- Kite tail -->
+                <path class="kite-tail"
+                      d="M60 105 C43 128 83 139 60 160 C50 169 48 175 45 185"
+                      fill="none"
+                      stroke="#D98A45"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-dasharray="3 4" />
+
+                <!-- Tail ribbons -->
+                <path d="M54 126 L43 137 L55 139 Z"
+                      fill="#E94B43" />
+
+                <path d="M65 151 L77 160 L63 164 Z"
+                      fill="#269B69" />
+
+            </svg>
+
+        </div>
+
+        <!-- Footer Content -->
         <div class="footer-inner">
 
+            <!-- Brand -->
             <div class="footer-brand">
 
-                <a asp-page="/Index" class="store-logo footer-logo">
-                    <span class="logo-icon">
-                        <i data-lucide="shopping-bag"></i>
-                    </span>
-                    BAZAR-Bee
+                <a asp-page="/Index" class="footer-logo">
+
+                    <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
+                         alt="NOYA - Fresh and Modern"
+                         class="noya-logo" />
+
                 </a>
 
                 <p>
@@ -220,7 +404,7 @@
 
             </div>
 
-
+            <!-- Quick Links -->
             <div class="footer-column">
 
                 <h4>Quick Links</h4>
@@ -232,7 +416,7 @@
 
             </div>
 
-
+            <!-- My Account -->
             <div class="footer-column">
 
                 <h4>My Account</h4>
@@ -251,8 +435,7 @@
 
             </div>
 
-
-
+            <!-- Information -->
             <div class="footer-column">
 
                 <h4>Information</h4>
@@ -265,17 +448,22 @@
 
         </div>
 
-
+        <!-- Bottom Bar -->
         <div class="footer-bottom">
+
             <p>
-                © @DateTime.UtcNow.Year BAZAR-Bee.
+                © @DateTime.UtcNow.Year NOYA.
                 All rights reserved.
             </p>
 
-            <span>Nafis Arafat created this for better shopping.</span>
+            <span>
+                Nafis Arafat created this for better shopping.
+            </span>
+
         </div>
 
     </footer>
+
 
 
     @await RenderSectionAsync("Scripts", required: false)

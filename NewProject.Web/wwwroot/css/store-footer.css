@@ -1,62 +1,225 @@
 
-.store-footer {
-    margin-top: 20px;
-    padding: 45px max(24px, calc((100% - 1420px) / 2));
-    background: #111111;
-    color: #ffffff;
+/* ==========================================
+   NOYA - MODERN BENGALI HERITAGE FOOTER
+   ========================================== */
+
+.noya-heritage-footer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient( 110deg, #fffdf9 0%, #ffffff 48%, #fffaf5 100% );
+    border: 1px solid #eee7dc;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(30, 35, 30, .045);
 }
 
-.footer-inner {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 40px;
-    padding-bottom: 35px;
-}
+    /* Keep footer content above decorations */
 
-.footer-logo {
-    color: #ffffff;
-}
-
-.footer-brand p {
-    max-width: 260px;
-    margin-top: 15px;
-    color: #aaaaaa;
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-.footer-column {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-}
-
-    .footer-column h4 {
-        margin: 3px 0 8px;
-        font-size: 14px;
+    .noya-heritage-footer .footer-inner,
+    .noya-heritage-footer .footer-bottom {
+        position: relative;
+        z-index: 2;
     }
 
-    .footer-column a {
-        color: #aaaaaa;
-        font-size: 12px;
-        transition: color .2s ease;
+/* ==========================================
+   BENGALI CORNER DECORATIONS
+   ========================================== */
+
+.footer-corner {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    width: 125px;
+    height: 125px;
+    opacity: .75;
+}
+
+/* Left corner - red and green folk pattern */
+
+.footer-corner-left {
+    top: 0;
+    left: 0;
+    background: radial-gradient( ellipse at top left, rgba(38, 155, 105, .18), transparent 65% ), radial-gradient( ellipse at 15% 15%, rgba(233, 75, 67, .15), transparent 55% );
+    border-top-left-radius: 22px;
+}
+
+/* Right corner - subtle botanical accent */
+
+.footer-corner-right {
+    right: 0;
+    bottom: 0;
+    background: radial-gradient( ellipse at bottom right, rgba(38, 155, 105, .16), transparent 65% ), radial-gradient( ellipse at 90% 90%, rgba(233, 75, 67, .13), transparent 55% );
+    border-bottom-right-radius: 22px;
+}
+
+/* ==========================================
+   ANIMATED KITE
+   ========================================== */
+
+.noya-kite {
+    position: absolute;
+    top: 12px;
+    right: 32px;
+    width: 66px;
+    height: 105px;
+    z-index: 3;
+    pointer-events: none;
+    transform-origin: center center;
+    animation: noyaKiteFly 7s ease-in-out infinite;
+}
+
+    .noya-kite svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
     }
 
-        .footer-column a:hover {
-            color: #ffffff;
+/* Kite movement */
+
+@keyframes noyaKiteFly {
+
+    0%, 100% {
+        transform: translate(0, 0) rotate(-7deg);
+    }
+
+    25% {
+        transform: translate(-9px, -7px) rotate(5deg);
+    }
+
+    50% {
+        transform: translate(-15px, 3px) rotate(-3deg);
+    }
+
+    75% {
+        transform: translate(-5px, -5px) rotate(7deg);
+    }
+}
+
+/* Kite tail movement */
+
+.kite-tail {
+    transform-origin: 60px 105px;
+    animation: noyaKiteTail 2.5s ease-in-out infinite;
+}
+
+@keyframes noyaKiteTail {
+
+    0%, 100% {
+        transform: rotate(-3deg);
+    }
+
+    50% {
+        transform: rotate(8deg);
+    }
+}
+
+/* ==========================================
+   FOOTER CONTENT
+   ========================================== */
+
+.noya-heritage-footer .footer-inner {
+    padding-top: 42px;
+    padding-bottom: 38px;
+}
+
+/* Brand */
+
+.noya-heritage-footer .footer-brand {
+    padding-left: 15px;
+}
+
+    .noya-heritage-footer .footer-brand p {
+        color: #686868;
+        line-height: 1.8;
+    }
+
+/* Footer columns */
+
+.noya-heritage-footer .footer-column {
+    border-left: 1px solid #e9e4dc;
+    padding-left: 24px;
+}
+
+    .noya-heritage-footer .footer-column h4 {
+        color: #202820;
+        font-weight: 600;
+    }
+
+    .noya-heritage-footer .footer-column a {
+        color: #62665f;
+        transition: color .2s ease, transform .2s ease;
+    }
+
+        .noya-heritage-footer .footer-column a:hover {
+            color: #269B69;
+            transform: translateX(3px);
         }
 
-.footer-bottom {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    padding-top: 20px;
-    border-top: 1px solid #333333;
-    color: #aaaaaa;
-    font-size: 11px;
+/* ==========================================
+   BOTTOM BAR
+   ========================================== */
+
+.noya-heritage-footer .footer-bottom {
+    border-top: 1px solid #eae5dd;
+    background: rgba(248, 247, 241, .75);
+    padding: 18px 30px;
 }
 
-    .footer-bottom p {
-        margin: 0;
+    .noya-heritage-footer .footer-bottom p,
+    .noya-heritage-footer .footer-bottom span {
+        color: #77766e;
     }
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    .noya-kite {
+        width: 47px;
+        height: 76px;
+        top: 8px;
+        right: 15px;
+    }
+
+    .noya-heritage-footer .footer-inner {
+        padding-top: 32px;
+    }
+
+    .footer-corner {
+        width: 85px;
+        height: 85px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .noya-kite {
+        width: 38px;
+        height: 62px;
+        top: 8px;
+        right: 10px;
+    }
+
+    .noya-heritage-footer .footer-inner {
+        padding-top: 25px;
+    }
+
+    .noya-heritage-footer .footer-bottom {
+        padding: 15px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .noya-kite,
+    .kite-tail {
+        animation: none;
+    }
+}

@@ -25,7 +25,7 @@ public class GmailEmailSender
         var message = new MimeMessage();
 
         message.From.Add(new MailboxAddress(
-            section["SenderName"] ?? "BAZAR-Bee",
+            section["SenderName"] ?? "NOYA",
             section["Username"]!));
 
         message.To.Add(MailboxAddress.Parse(email));
@@ -61,13 +61,13 @@ public class GmailEmailSender
         var section = _configuration.GetSection("Email");
 
         message.From.Add(new MailboxAddress(
-            section["SenderName"] ?? "BAZAR-Bee",
+            section["SenderName"] ?? "NOYA",
             section["Username"]!));
 
         message.To.Add(MailboxAddress.Parse(email));
 
         message.Subject =
-            $"BAZAR-Bee Invoice - {orderNumber}";
+            $"NOYA Invoice - {orderNumber}";
 
         var body = new BodyBuilder();
 
@@ -75,7 +75,7 @@ public class GmailEmailSender
             <html>
             <body style="font-family: Arial;">
                 <h2 style="color: #5B55D9;">
-                    Thank you for shopping with BAZAR-Bee!
+                    Thank you for shopping with NOYA!
                 </h2>
 
                 <p>Hello {System.Net.WebUtility.HtmlEncode(customerName)},</p>
@@ -103,7 +103,7 @@ public class GmailEmailSender
 
             Your invoice PDF is attached.
 
-            Thank you for shopping with BAZAR-Bee!
+            Thank you for shopping with NOYA!
             """;
 
         body.Attachments.Add(

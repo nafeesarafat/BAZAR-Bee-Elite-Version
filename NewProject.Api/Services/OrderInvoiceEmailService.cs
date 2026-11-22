@@ -24,7 +24,7 @@ public class OrderInvoiceEmailService
         int orderId,
         CancellationToken ct)
     {
-        // Get order with customer and product details
+        // 
         var order = await _db.Orders
             .AsNoTracking()
             .Include(x => x.User)
@@ -38,7 +38,7 @@ public class OrderInvoiceEmailService
                 "Order not found.");
         }
 
-        // Generate PDF
+        // pdf generation
         byte[] pdfBytes =
             _pdfService.GenerateInvoice(order);
 
@@ -56,7 +56,7 @@ public class OrderInvoiceEmailService
             folderPath,
             $"Invoice-{order.OrderNumber}.pdf");
 
-        // Save PDF
+        // save pdf
         await File.WriteAllBytesAsync(
             filePath,
             pdfBytes,
@@ -75,14 +75,7 @@ public class OrderInvoiceEmailService
             pdfBytes,
             ct);
 
-        // Send email with PDF attachment
-        await _emailSender.SendInvoiceAsync(
-            order.User.Email,
-            order.User.FullName,
-            order.OrderNumber,
-            order.TotalAmount,
-            pdfBytes,
-            ct);
+      
     }
 }
 

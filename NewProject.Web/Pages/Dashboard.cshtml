@@ -2,296 +2,316 @@
 @model NewProject.UI.Pages.DashboardModel
 
 @{
-    ViewData["Title"] = "Products";
+    ViewData["Title"] = "Dashboard";
     Layout = "_AdminLayout";
 
-    var activeCount =
-        Model.Products.Count(p => p.IsActive);
-
-    var inactiveCount =
-        Model.Products.Count - activeCount;
+    var activeCount = Model.Products.Count(p => p.IsActive);
+    var inactiveCount = Model.Products.Count - activeCount;
 }
 
-<div class="admin-shell">
+<div class="admin-page">
 
+    <!-- TOP NAVIGATION -->
+    <header class="admin-global-header">
 
+            <div class="admin-brand">
 
-    <!-- SIDEBAR -->
-    <aside class="admin-sidebar">
-
-        <a asp-page="/Index"
-           class="sidebar-brand">
-
-            BAZAR-Bee <span>Admin</span>
-
-        </a>
-
-        <div class="sidebar-label">
-            MANAGEMENT
+                <a asp-page="/Index" class="admin-brand-logo">
+                <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
+                         alt="NOYA" />
+                </a>
+                <span class="admin-brand-badge">ADMIN</span>
         </div>
 
-        <a class="sidebar-link active"
-           asp-page="/Dashboard">
-            Products
-        </a>
-
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-user">
-
-                <div class="user-avatar">
-                    @(!string.IsNullOrWhiteSpace(Model.FullName)
-
-    ? Model.FullName.Substring(0, 1).ToUpperInvariant()
-    : "A")
-                </div>
-
-                <div>
-                    <strong>@Model.FullName</strong>
-                    <small>Administrator</small>
-                </div>
-
-            </div>
-
-            <form method="post"
-                  asp-page-handler="Logout">
-
-                <button class="logout-button"
-                        type="submit">
-                    Log out
-                </button>
-
-            </form>
-
-        </div>
-
-    </aside>
-
-
-
-
-    <!-- MAIN CONTENT -->
-    <main class="admin-main">
-
-        <header class="admin-topbar">
-
-            <div>
-                <span class="eyebrow">
-                    CATALOG MANAGEMENT
-                </span>
-
-                <h1>Products</h1>
-            </div>
-
-            <a class="primary-button"
-               asp-page="/ProductForm">
-                + Add Product
+        <div class="header-actions">
+            <a asp-page="/Index" class="storefront-button">
+                <span>↗</span> Go to Storefront
             </a>
 
-        </header>
-
-        <!-- NOTIFICATIONS -->
-        @if (TempData["SuccessMessage"] is string success)
-        {
-            <div class="notice success">
-                @success
-            </div>
-        }
-
-        @if (TempData["ErrorMessage"] is string error)
-        {
-            <div class="notice error">
-                @error
-            </div>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-        {
-            <div class="notice error">
-                @Model.ErrorMessage
-            </div>
-        }
-
-        <!-- STATISTICS -->
-        <section class="stats-grid">
-
-            <article class="stat-card">
-                <span>Total products</span>
-                <strong>@Model.Products.Count</strong>
-            </article>
-
-            <article class="stat-card">
-                <span>Active products</span>
-                <strong>@activeCount</strong>
-            </article>
-
-            <article class="stat-card">
-                <span>Inactive products</span>
-                <strong>@inactiveCount</strong>
-            </article>
-
-        </section>
-
-        <!-- PRODUCT TABLE -->
-        <section class="product-panel">
-
-            <div class="panel-heading">
-
-                <div>
-                    <h2>All products</h2>
-
-                    <p>
-                        Manage your product catalogue and inventory.
-                    </p>
+            <div class="header-user">
+                <div class="header-avatar">
+                    @(!string.IsNullOrWhiteSpace(Model.FullName)
+                        ? Model.FullName.Substring(0, 1).ToUpperInvariant()
+                        : "A")
                 </div>
+                <span>@Model.FullName</span>
+                <span class="dropdown-arrow">⌄</span>
+            </div>
+        </div>
 
+    </header>
+
+    <div class="admin-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">MAIN</span>
+
+                <a class="sidebar-link" asp-page="/Dashboard">
+                    <span class="nav-icon">▦</span>
+                    <span>Overview</span>
+                </a>
             </div>
 
-            <!-- SEARCH AND FILTER -->
-            <form method="get" class="filter-row">
+            <div class="sidebar-section">
+                <span class="sidebar-label">CATALOGUE</span>
 
-                <input type="search"
-                       name="Search"
-                       value="@Model.Search"
-                       placeholder="Search by product name" />
-
-                <select name="Status">
-
-                    <option value="">All status</option>
-
-                    <option value="active"
-                            selected="@(Model.Status == "active")">
-                        Active
-                    </option>
-
-                    <option value="inactive"
-                            selected="@(Model.Status == "inactive")">
-                        Inactive
-                    </option>
-
-                </select>
-
-                <button class="secondary-button"
-                        type="submit">
-                    Filter
-                </button>
-
-                <a class="text-link"
-                   asp-page="/Dashboard">
-                    Clear
+                <a class="sidebar-link active" asp-page="/Dashboard">
+                    <span class="nav-icon">▣</span>
+                    <span>Products</span>
+                    <span class="nav-arrow">›</span>
                 </a>
 
-            </form>
+            <div class="sidebar-bottom">
 
+                <div class="sidebar-user">
+                    <div class="user-avatar">
+                        @(!string.IsNullOrWhiteSpace(Model.FullName)
+                            ? Model.FullName.Substring(0, 1).ToUpperInvariant()
+                            : "A")
+                    </div>
 
+                    <div class="user-details">
+                        <strong>@Model.FullName</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
 
-
-            <!-- TABLE -->
-            <div class="table-wrap">
-
-                <table class="product-table">
-
-                    <thead>
-
-                        <tr>
-                            <th>PRODUCT</th>
-                            <th>PRICE</th>
-                            <th>STOCK</th>
-                            <th>STATUS</th>
-                            <th class="actions-heading">ACTIONS</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        @if (Model.Products.Count == 0)
-                        {
-                            <tr>
-                                <td colspan="5" class="empty-state">
-                                    No products found.
-                                    Add your first product to get started.
-                                </td>
-                            </tr>
-                        }
-
-                        @foreach (var product in Model.Products)
-                        {
-                            <tr>
-
-                                <td>
-
-                                    <div class="product-cell">
-
-                                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
-                                        {
-                                            <img src="@Model.GetImageUrl(product.ImageUrl)"
-                                                 alt="@product.Name" />
-                                        }
-                                        else
-                                        {
-                                            <div class="image-placeholder">
-                                                No image
-                                            </div>
-                                        }
-
-                                        <strong>
-                                            @product.Name
-                                        </strong>
-
-                                    </div>
-
-                                </td>
-
-                                <td>
-                                    @product.Price.ToString("N2")
-                                </td>
-
-                                <td>@product.StockQuantity</td>
-
-                                <td>
-
-                                    <span class="status-pill @(product.IsActive ? "is-active" : "is-inactive")">
-
-                                        @(product.IsActive ? "Active" : "Inactive")
-
-                                    </span>
-
-                                </td>
-
-                                <td class="actions-cell">
-                                    <div class="row-actions">
-
-                                        <a asp-page="/ProductForm"
-                                           asp-route-id="@product.Id">
-                                            Edit
-                                        </a>
-
-                                        <form method="post"
-                                              asp-page-handler="Delete"
-                                              asp-route-id="@product.Id"
-                                              onsubmit="return confirm('Delete this product? This cannot be undone.');">
-
-                                            <button type="submit" class="delete-link">
-                                                Delete
-                                            </button>
-
-                                        </form>
-
-                                    </div>
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
+                <form method="post" asp-page-handler="Logout">
+                    <button class="logout-button" type="submit">
+                        <span>⇥</span> Log out
+                    </button>
+                </form>
 
             </div>
 
-        </section>
+        </aside>
 
-    </main>
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+
+            <!-- PAGE HEADING -->
+            <div class="dashboard-heading">
+
+                <div>
+                    <div class="breadcrumb">
+                        <span>⌂</span>
+                        <span>›</span>
+                        <span>Dashboard</span>
+                    </div>
+
+                    <h1>Overview</h1>
+                    <p>Monitor your products and manage your platform.</p>
+                </div>
+
+                <a class="primary-button"
+                   asp-page="/ProductForm">
+                    <span>＋</span> Add Product
+                </a>
+
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            @if (TempData["SuccessMessage"] is string success)
+            {
+                <div class="notice success">@success</div>
+            }
+
+            @if (TempData["ErrorMessage"] is string error)
+            {
+                <div class="notice error">@error</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="notice error">@Model.ErrorMessage</div>
+            }
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Products</span>
+                        <span class="stat-icon">▣</span>
+                    </div>
+
+                    <strong>@Model.Products.Count</strong>
+                    <small>Products in your catalogue</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Active Products</span>
+                        <span class="stat-icon orange-icon">✓</span>
+                    </div>
+
+                    <strong>@activeCount</strong>
+                    <small>Currently available products</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Inactive Products</span>
+                        <span class="stat-icon">◷</span>
+                    </div>
+
+                    <strong>@inactiveCount</strong>
+                    <small>Currently unavailable products</small>
+                </article>
+
+            </section>
+
+            <!-- PRODUCTS PANEL -->
+            <section class="product-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Products</h2>
+                        <p>Manage your product catalogue and inventory.</p>
+                    </div>
+
+                    <a asp-page="/ProductForm" class="panel-add-button">
+                        + Add New
+                    </a>
+                </div>
+
+                <!-- SEARCH AND FILTER -->
+                <form method="get" class="filter-row">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input type="search"
+                               name="Search"
+                               value="@Model.Search"
+                               placeholder="Search products..." />
+                    </div>
+
+                    <select name="Status">
+                        <option value="">All Status</option>
+
+                        <option value="active"
+                                selected="@(Model.Status == "active")">
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                                selected="@(Model.Status == "inactive")">
+                            Inactive
+                        </option>
+                    </select>
+
+                    <button class="secondary-button" type="submit">
+                        Filter
+                    </button>
+
+                    <a class="text-link" asp-page="/Dashboard">
+                        Clear
+                    </a>
+
+                </form>
+
+                <!-- PRODUCT TABLE -->
+                <div class="table-wrap">
+
+                    <table class="product-table">
+
+                        <thead>
+                            <tr>
+                                <th>PRODUCT</th>
+                                <th>PRICE</th>
+                                <th>STOCK</th>
+                                <th>STATUS</th>
+                                <th class="actions-heading">ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (Model.Products.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="empty-state">
+                                        No products found. Add your first product.
+                                    </td>
+                                </tr>
+                            }
+
+                            @foreach (var product in Model.Products)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+
+                                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                                            {
+                                                <img src="@Model.GetImageUrl(product.ImageUrl)"
+                                                     alt="@product.Name" />
+                                            }
+                                            else
+                                            {
+                                                <div class="image-placeholder">
+                                                    No image
+                                                </div>
+                                            }
+
+                                            <strong>@product.Name</strong>
+                                        </div>
+                                    </td>
+
+                                    <td class="price-cell">
+                                        ৳@product.Price.ToString("N2")
+                                    </td>
+
+                                    <td>@product.StockQuantity</td>
+
+                                    <td>
+                                        <span class="status-pill @(product.IsActive ? "is-active" : "is-inactive")">
+                                            @(product.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+
+                                    <td class="actions-cell">
+                                        <div class="row-actions">
+
+                                            <a asp-page="/ProductForm"
+                                               asp-route-id="@product.Id">
+                                                Edit
+                                            </a>
+
+                                            <form method="post"
+                                                  asp-page-handler="Delete"
+                                                  asp-route-id="@product.Id"
+                                                  onsubmit="return confirm('Delete this product? This cannot be undone.');">
+
+                                                <button type="submit" class="delete-link">
+                                                    Delete
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <footer class="admin-footer">
+                BAZAR-Bee Admin Panel
+                <span>Dashboard Management</span>
+            </footer>
+
+        </main>
+
+    </div>
 
 </div>

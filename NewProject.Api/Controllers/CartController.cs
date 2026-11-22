@@ -291,9 +291,6 @@ public class CartController : ControllerBase
     }
 
 
-
-
-
     private static CartDto ToDto(Cart cart)
     {
         return new CartDto

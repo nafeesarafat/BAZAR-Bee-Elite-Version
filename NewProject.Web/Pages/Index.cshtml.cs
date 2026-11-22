@@ -138,7 +138,7 @@ public class IndexModel : PageModel
             TempData["SuccessMessage"] =
                 "Product added to your cart.";
 
-            return RedirectToPage();
+            return RedirectToPage("/Cart");
         }
         catch (HttpRequestException ex)
         {
