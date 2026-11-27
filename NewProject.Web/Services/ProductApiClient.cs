@@ -40,6 +40,22 @@ public class ProductApiClient
     }
 
 
+    // GET PUBLIC PRODUCT DETAILS
+    public async Task<ProductDto?> GetPublicByIdAsync(
+        int id,
+        CancellationToken ct = default)
+    {
+        using var response = await _http.GetAsync(
+            $"api/products/{id}",
+            ct);
+
+        await EnsureSuccess(response, ct);
+
+        return await response.Content
+            .ReadFromJsonAsync<ProductDto>(
+                cancellationToken: ct);
+    }
+
     // get all products (admin)
     public async Task<List<ProductDto>> GetAllAsync(
         string token,

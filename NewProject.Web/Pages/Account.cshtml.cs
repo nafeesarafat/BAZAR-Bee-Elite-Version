@@ -20,10 +20,25 @@ public class AccountModel : PageModel
 
     public string Email { get; set; } = "";
 
+    public string CustomerCode { get; set; } = "";
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAtUtc { get; set; }
+
     public string? Message { get; set; }
+
+    [BindProperty]
+    public IFormFile? ProfileImageUpload { get; set; }
+
+    public string? ProfileImage { get; set; }
 
     private string? Token =>
         HttpContext.Session.GetString("AuthToken");
+
+    // =========================================
+    // GET PROFILE
+    // =========================================
 
     public async Task<IActionResult> OnGetAsync(
         CancellationToken ct)
@@ -36,16 +51,21 @@ public class AccountModel : PageModel
             var profile = await _api.GetProfileAsync(
                 Token!, ct);
 
-            Input.FullName = profile.FullName;
-            Email = profile.Email;
+            LoadProfile(profile);
 
             return Page();
         }
         catch (HttpRequestException)
         {
+            HttpContext.Session.Clear();
+
             return RedirectToPage("/LoginPage");
         }
     }
+
+    // =========================================
+    // UPDATE PROFILE
+    // =========================================
 
     public async Task<IActionResult> OnPostAsync(
         CancellationToken ct)
@@ -53,30 +73,46 @@ public class AccountModel : PageModel
         if (string.IsNullOrWhiteSpace(Token))
             return RedirectToPage("/LoginPage");
 
+        if (Input.DateOfBirth.HasValue &&
+            Input.DateOfBirth.Value.Date > DateTime.UtcNow.Date)
+        {
+            ModelState.AddModelError(
+                "Input.DateOfBirth",
+                "Date of birth cannot be in the future.");
+        }
+
         if (!ModelState.IsValid)
         {
-            try
-            {
-                var profile = await _api.GetProfileAsync(
-                    Token!, ct);
-
-                Email = profile.Email;
-            }
-            catch
-            {
-                return RedirectToPage("/LoginPage");
-            }
+            await ReloadProfileAsync(ct);
 
             return Page();
         }
 
         try
         {
-            await _api.UpdateProfileAsync(
-                Input, Token!, ct);
+            var updatedProfile = await _api.UpdateProfileAsync(
+                Input,
+                Token!,
+                ProfileImageUpload,
+                ct);
+
+            LoadProfile(updatedProfile);
+
+            // UPDATE SESSION NAME
 
             HttpContext.Session.SetString(
-                "UserName", Input.FullName.Trim());
+                "UserName",
+                updatedProfile.FullName);
+
+            // UPDATE SESSION IMAGE
+
+            if (!string.IsNullOrWhiteSpace(
+                updatedProfile.ProfileImage))
+            {
+                HttpContext.Session.SetString(
+                    "ProfileImage",
+                    updatedProfile.ProfileImage);
+            }
 
             TempData["SuccessMessage"] =
                 "Your profile has been updated.";
@@ -87,23 +123,54 @@ public class AccountModel : PageModel
         {
             Message = ex.Message;
 
-            try
-            {
-                var profile = await _api.GetProfileAsync(
-                    Token!, ct);
-
-                Email = profile.Email;
-            }
-            catch
-            {
-                return RedirectToPage("/LoginPage");
-            }
+            await ReloadProfileAsync(ct);
 
             return Page();
         }
     }
 
-    // CUSTOMER LOGOUT
+    // =========================================
+    // LOAD PROFILE INFORMATION
+    // =========================================
+
+    private void LoadProfile(CustomerProfileDto profile)
+    {
+        Input.FullName = profile.FullName;
+
+        Input.Gender = profile.Gender ?? "";
+
+        Input.PhoneNumber = profile.PhoneNumber;
+
+        Input.DateOfBirth = profile.DateOfBirth;
+
+        Email = profile.Email;
+
+        CustomerCode = profile.CustomerCode;
+
+        ProfileImage = profile.ProfileImage;
+
+        CreatedAt = profile.CreatedAt;
+
+        UpdatedAtUtc = profile.UpdatedAtUtc;
+    }
+
+    // =========================================
+    // RELOAD PROFILE
+    // =========================================
+
+    private async Task ReloadProfileAsync(
+        CancellationToken ct)
+    {
+        var profile = await _api.GetProfileAsync(
+            Token!, ct);
+
+        LoadProfile(profile);
+    }
+
+    // =========================================
+    // LOGOUT
+    // =========================================
+
     public IActionResult OnPostLogout()
     {
         HttpContext.Session.Clear();

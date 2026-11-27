@@ -193,16 +193,6 @@ namespace NewProject.Api.Migrations
                 oldNullable: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Products_BrandId",
-                table: "Products",
-                column: "BrandId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Products_CategoryId",
-                table: "Products",
-                column: "CategoryId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Brands_Name",
                 table: "Brands",
                 column: "Name",
@@ -297,14 +287,6 @@ namespace NewProject.Api.Migrations
 
             migrationBuilder.DropTable(
                 name: "Orders");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Products_BrandId",
-                table: "Products");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Products_CategoryId",
-                table: "Products");
 
             migrationBuilder.DropColumn(
                 name: "BrandId",

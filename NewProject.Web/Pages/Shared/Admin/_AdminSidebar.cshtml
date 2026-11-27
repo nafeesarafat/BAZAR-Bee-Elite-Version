@@ -1,0 +1,304 @@
+﻿@inject IWebHostEnvironment Environment
+
+@{
+    var fullName =
+        Context.Session.GetString("UserName")
+        ?? "Administrator";
+
+    var initial = fullName.Length > 0
+        ? fullName.Substring(0, 1).ToUpperInvariant()
+        : "A";
+
+    var wallpaperFolder = System.IO.Path.Combine(
+        Environment.WebRootPath,
+        "images",
+        "admin",
+        "wallpapers"
+    );
+
+    var allowedExtensions = new[]
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp",
+        ".gif"
+    };
+
+    List<(string Name, string Url)> wallpapers = [];
+
+    if (System.IO.Directory.Exists(wallpaperFolder))
+    {
+        wallpapers = System.IO.Directory.GetFiles(wallpaperFolder)
+            .Where(file => allowedExtensions.Contains(
+                System.IO.Path.GetExtension(file).ToLowerInvariant()))
+            .OrderBy(file => System.IO.Path.GetFileName(file))
+            .Select(file => (
+                Name: System.IO.Path.GetFileNameWithoutExtension(file),
+                Url: "/images/admin/wallpapers/" +
+                     Uri.EscapeDataString(
+                         System.IO.Path.GetFileName(file))
+            ))
+            .ToList();
+    }
+}
+
+
+
+<aside class="sn-sidebar" id="adminSidebar">
+
+    <div class="sn-sidebar-brand">
+
+        <a asp-page="/Index" class="sn-brand-link">
+            <img class="sn-admin-logo" src="/images/admin/logo/Noya Logo Adventure Animation.gif" alt="Admin Logo" />
+        </a>
+
+        <span class="sn-admin-badge">ADMIN</span>
+
+        <button class="sn-sidebar-collapse-toggle"
+                type="button"
+                aria-label="Collapse sidebar"
+                aria-expanded="true"
+                title="Collapse sidebar">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+    </div>
+
+    <div class="sn-sidebar-scroll">
+
+        <div class="sn-nav-group">
+
+            <span class="sn-nav-heading">MAIN MENU</span>
+
+            <a asp-page="/Dashboard"
+               class="sn-nav-link sn-nav-active">
+
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Overview</span>
+
+            </a>
+
+        </div>
+
+        <div class="sn-nav-group">
+
+            <span class="sn-nav-heading">MANAGEMENT</span>
+
+            <button class="sn-nav-link sn-nav-toggle"
+                    type="button"
+                    aria-expanded="true"
+                    data-nav-toggle="catalogue">
+
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Catalogue</span>
+                <i class="fa-solid fa-chevron-down sn-chevron"></i>
+
+            </button>
+
+            <div class="sn-submenu sn-submenu-open"
+                 data-nav-menu="catalogue">
+
+                <a href="#products" class="sn-sub-link">
+                    Products
+                </a>
+
+                <a asp-page="/Categories" class="sn-sub-link">
+                    Browse Categories
+                </a>
+
+                <a asp-page="/Brands" class="sn-sub-link">
+                    Browse Brands
+                </a>
+
+            </div>
+
+            <button class="sn-nav-link sn-nav-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    data-nav-toggle="orders">
+
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span>Orders</span>
+                <i class="fa-solid fa-chevron-down sn-chevron"></i>
+
+            </button>
+
+            <div class="sn-submenu"
+                 data-nav-menu="orders">
+
+                <a href="#recent-orders" class="sn-sub-link">
+                    Recent Orders
+                </a>
+
+                <a href="#order-statistics" class="sn-sub-link">
+                    Order Statistics
+                </a>
+
+            </div>
+
+            <button class="sn-nav-link sn-nav-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    data-nav-toggle="customers">
+
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+                <i class="fa-solid fa-chevron-down sn-chevron"></i>
+
+            </button>
+
+            <div class="sn-submenu"
+                 data-nav-menu="customers">
+
+                <a href="#customer-statistics" class="sn-sub-link">
+                    Customer Statistics
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="sn-nav-group">
+
+            <span class="sn-nav-heading">STORE</span>
+
+            <a asp-page="/Index" class="sn-nav-link">
+                <i class="fa-solid fa-store"></i>
+                <span>View Store</span>
+                <i class="fa-solid fa-arrow-up-right-from-square sn-external"></i>
+            </a>
+
+            <a href="#inventory" class="sn-nav-link">
+                <i class="fa-solid fa-warehouse"></i>
+                <span>Inventory</span>
+            </a>
+
+        </div>
+
+        
+        
+        <!-- THEME SELECTOR -->
+
+        <div class="sn-nav-group sn-theme-group">
+
+            <span class="sn-nav-heading">APPEARANCE</span>
+
+            <details class="sn-theme-details">
+
+                <summary class="sn-nav-link">
+
+                    <i class="fa-solid fa-palette"></i>
+
+                    <span>Themes</span>
+
+                    <i class="fa-solid fa-chevron-down sn-chevron"></i>
+
+                </summary>
+
+                <div class="sn-theme-options">
+
+                    <!-- Default wallpaper -->
+
+                    <label class="sn-theme-option">
+
+                        <input type="radio"
+                               name="noyaTheme"
+                               value="default"
+                               checked />
+
+                        <span class="sn-theme-thumbnail theme-default"></span>
+
+                        <span>Default</span>
+
+                    </label>
+
+                    <!-- Automatically load all folder images -->
+                    @foreach (var wallpaper in wallpapers)
+                    {
+                        <label class="sn-theme-option">
+
+                            <input type="radio"
+                                   name="noyaTheme"
+                                   value="@wallpaper.Url" />
+
+                            <img class="sn-theme-thumbnail"
+                                 src="@wallpaper.Url"
+                                 alt="@wallpaper.Name" />
+
+                            <span title="@wallpaper.Name">
+                                @wallpaper.Name
+                            </span>
+
+                        </label>
+                    }
+
+                </div>
+
+            </details>
+
+        </div>
+
+
+        <div class="sn-nav-group">
+
+            <span class="sn-nav-heading">ACCOUNT</span>
+
+            <button class="sn-nav-link sn-nav-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    data-nav-toggle="account">
+
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Account Settings</span>
+                <i class="fa-solid fa-chevron-down sn-chevron"></i>
+
+            </button>
+
+            <div class="sn-submenu"
+                 data-nav-menu="account">
+
+                <a href="#admin-profile" class="sn-sub-link">
+                    Admin Profile
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="sn-sidebar-bottom">
+
+        <div class="sn-sidebar-user">
+
+            <div class="sn-avatar">
+                @{
+                    var name = Context.Session.GetString("UserName")
+                        ?? "Administrator";
+                }
+
+                @name.Substring(0, 1).ToUpperInvariant()
+            </div>
+
+            <div class="sn-user-info">
+                <strong>@name</strong>
+                <small>Administrator</small>
+            </div>
+
+        </div>
+
+        <form method="post"
+              asp-page="/Dashboard"
+              asp-page-handler="Logout">
+
+            <button class="sn-logout-button" type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

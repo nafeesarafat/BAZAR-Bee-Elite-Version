@@ -1,4 +1,5 @@
-using System.ComponentModel.DataAnnotations;
+
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NewProject.UI.Services;
 
@@ -6,37 +7,76 @@ namespace NewProject.UI.Pages;
 
 public class RegistrationPageModel : AuthPageModel
 {
-    public RegistrationPageModel(AuthApiClient api) : base(api) { }
-
-    [BindProperty] public string FullName { get; set; } = "";
-    [BindProperty] public string Email { get; set; } = "";
-    [BindProperty] public string Password { get; set; } = "";
-
-
-    // registration api call request pathay OnPostAsync()
-    public async Task<IActionResult> OnPostAsync()
+    public RegistrationPageModel(AuthApiClient api)
+        : base(api)
     {
-        // Check password confirmation
-        //if (Password != ConfirmPassword)
-        //{
-        //    ModelState.AddModelError(
-        //        nameof(ConfirmPassword),
-        //        "Passwords do not match.");
-        //}
+    }
 
-        //if (!ModelState.IsValid)
-        //    return Page();
+    [BindProperty]
+    public string FullName { get; set; } = "";
 
-        //////
-        var ok = await CallApiAsync(   // calls api
-            "api/registration/registration",
-            new { FullName, Email, Password });
+    [BindProperty]
+    public string Email { get; set; } = "";
 
-        if (ok)
+    [BindProperty]
+    public string Password { get; set; } = "";
+
+    [BindProperty]
+    public string Gender { get; set; } = "";
+
+    [BindProperty]
+    public string? PhoneNumber { get; set; }
+
+    [BindProperty]
+    public DateTime? DateOfBirth { get; set; }
+
+    [BindProperty]
+    public IFormFile? ProfileImage { get; set; }
+
+    public async Task<IActionResult> OnPostAsync(
+        CancellationToken ct)
+    {
+        if (DateOfBirth.HasValue &&
+            DateOfBirth.Value.Date > DateTime.UtcNow.Date)
         {
-            return RedirectToPage("/Verification",
-                new { email = Email });
+            ModelState.AddModelError(
+                nameof(DateOfBirth),
+                "Date of birth cannot be in the future.");
         }
-        return Page();
+
+        if (!ModelState.IsValid)
+            return Page();
+
+        try
+        {
+            var result = await Api.PostRegistrationAsync(
+                "api/registration/registration",
+                FullName,
+                Email,
+                Password,
+                Gender,
+                PhoneNumber,
+                DateOfBirth,
+                ProfileImage,
+                ct);
+
+            Message = result.Message;
+
+            if (result.Success)
+            {
+                return RedirectToPage(
+                    "/Verification",
+                    new { email = Email });
+            }
+
+            return Page();
+        }
+        catch (HttpRequestException)
+        {
+            Message =
+                "Cannot connect to the API. Please try again.";
+
+            return Page();
+        }
     }
 }

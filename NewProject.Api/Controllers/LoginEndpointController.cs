@@ -27,7 +27,8 @@ public class LoginEndpointController : ControllerBase
             {
                 Token = result.Token,
                 Name = result.Name,
-                Role = result.Role
+                Role = result.Role,
+                ProfileImage = result.ProfileImage
             });
         }
         catch (InvalidOperationException ex)

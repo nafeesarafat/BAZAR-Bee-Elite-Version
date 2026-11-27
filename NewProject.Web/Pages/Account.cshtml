@@ -1,9 +1,13 @@
 ﻿@page
 @model NewProject.UI.Pages.AccountModel
+@inject IConfiguration Configuration
 
 @{
     ViewData["Title"] = "My Account";
     Layout = "_StoreLayout";
+    var profileImageUrl = string.IsNullOrWhiteSpace(Model.ProfileImage)
+        ? null
+        : $"{Configuration["ApiSettings:BaseUrl"]?.TrimEnd('/')}{Model.ProfileImage}";
 }
 
 <div class="shopping-shell account-page">
@@ -40,11 +44,7 @@
         <aside class="account-sidebar">
 
             <div class="account-user">
-                <div class="account-avatar">
-                    @(!string.IsNullOrWhiteSpace(Model.Input.FullName)
-                        ? Model.Input.FullName.Substring(0, 1).ToUpperInvariant()
-                        : "U")
-                </div>
+                <i data-lucide="user-round"></i>
 
                 <div>
                     <strong>@Model.Input.FullName</strong>
@@ -100,7 +100,42 @@
                 <i data-lucide="user-round"></i>
             </div>
 
-            <form method="post" class="account-form">
+            
+            <div class="account-customer-code">
+                <div>
+                    <span>Customer ID</span>
+                    <strong>@Model.CustomerCode</strong>
+                </div>
+
+                <span class="customer-code-badge">
+                    VERIFIED CUSTOMER
+                </span>
+            </div>
+
+
+
+            <form method="post" enctype="multipart/form-data" class="account-form">
+
+                <div class="account-profile-avatar-wrapper">
+                    @if (profileImageUrl != null)
+                    {
+                        <img src="@profileImageUrl"
+                             alt="Profile image"
+                             class="account-profile-avatar" />
+                    }
+                    else
+                    {
+                        <i data-lucide="user-round"></i>
+                    }
+
+                    <div class="account-profile-avatar-info">
+                        <label asp-for="ProfileImageUpload">Profile image</label>
+                        <input asp-for="ProfileImageUpload"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp" />
+                        <small>JPEG, PNG, or WebP up to 5 MB.</small>
+                    </div>
+                </div>
 
                 <div class="account-field">
 
@@ -116,6 +151,75 @@
 
                 </div>
 
+
+                
+                <div class="account-field">
+
+                    <label asp-for="Input.PhoneNumber">
+                        Phone Number
+                    </label>
+
+                    <input asp-for="Input.PhoneNumber"
+                           type="tel"
+                           placeholder="+8801XXXXXXXXX"
+                           maxlength="20"
+                           autocomplete="tel" />
+
+                    <span asp-validation-for="Input.PhoneNumber"
+                          class="validation-message"></span>
+
+                </div>
+
+
+                
+                @{
+                    var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+                }
+
+                <div class="account-field">
+
+                    <label asp-for="Input.DateOfBirth">
+                        Date of Birth
+                    </label>
+
+                    <input asp-for="Input.DateOfBirth"
+                           type="date"
+                           max="@today" />
+
+                    <span asp-validation-for="Input.DateOfBirth"
+                          class="validation-message"></span>
+
+                </div>
+
+
+
+
+                
+                <div class="account-field">
+
+                    <label asp-for="Input.Gender">
+                        Gender
+                    </label>
+
+                    <select asp-for="Input.Gender"
+                            class="account-gender-select"
+                            required>
+
+                        <option value="">Select Gender</option>
+
+                        <option value="Male">Male</option>
+
+                        <option value="Female">Female</option>
+
+                    </select>
+
+                    <span asp-validation-for="Input.Gender"
+                          class="validation-message"></span>
+
+                </div>
+
+
+
                 <div class="account-field">
 
                     <label>Email Address</label>
@@ -127,6 +231,38 @@
                     </small>
 
                 </div>
+
+                
+                <div class="account-field">
+
+                    <label>Account Status</label>
+
+                    <input value="Active"
+                           readonly />
+
+                </div>
+
+                <div class="account-field">
+
+                    <label>Account Created</label>
+
+                    <input value="@Model.CreatedAt.ToString("dd MMMM yyyy")"
+                           readonly />
+
+                </div>
+
+                @if (Model.UpdatedAtUtc.HasValue)
+                {
+                    <div class="account-field">
+
+                        <label>Last Profile Update</label>
+
+                        <input value="@Model.UpdatedAtUtc.Value.ToString("dd MMMM yyyy, hh:mm tt")"
+                               readonly />
+
+                    </div>
+                }
+
 
                 <div class="account-form-actions">
 

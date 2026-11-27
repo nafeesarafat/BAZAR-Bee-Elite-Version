@@ -16,20 +16,34 @@ public class AuthService
     private readonly AppDbContext _db;
     private readonly GmailEmailSender _email;
     private readonly IConfiguration _config;
+    private readonly ProfileImageStorage _profileImages;
     private readonly PasswordHasher<User> _hasher = new();
-
     public AuthService(
         AppDbContext db,
         GmailEmailSender email,
-        IConfiguration config)
+        IConfiguration config,
+        ProfileImageStorage profileImages)
     {
         _db = db;
         _email = email;
         _config = config;
+        _profileImages = profileImages;
     }
 
     private static string NormalizeEmail(string email) =>
         email.Trim().ToLowerInvariant();
+
+
+    private static void ValidateDateOfBirth(DateTime? dateOfBirth)
+    {
+        if (dateOfBirth.HasValue &&
+            dateOfBirth.Value.Date > DateTime.UtcNow.Date)
+        {
+            throw new InvalidOperationException(
+                "Date of birth cannot be in the future.");
+        }
+    }
+
 
     private static string HashCode(string code) =>
         Convert.ToHexString(
@@ -46,13 +60,12 @@ public class AuthService
         if (string.IsNullOrWhiteSpace(storedHash))
             return false;
 
-    
         byte[] stored;
-        byte[] submitted; // byte array
+        byte[] submitted;
 
         try
         {
-            stored = Convert.FromHexString(storedHash); 
+            stored = Convert.FromHexString(storedHash);
             submitted = Convert.FromHexString(HashCode(code));
         }
         catch (FormatException)
@@ -61,54 +74,121 @@ public class AuthService
         }
 
         return stored.Length == submitted.Length &&
-               CryptographicOperations.FixedTimeEquals( // compare both arrays
+               CryptographicOperations.FixedTimeEquals(
                    stored, submitted);
     }
 
+    // registration method and verification email
 
-    // registartion method and verification email
     public async Task<string> RegisterAsync(
         RegistrationRequest request,
         CancellationToken ct)
     {
         string email = NormalizeEmail(request.Email);
 
-        // Check if the email is already registered
+        // CHECK EXISTING EMAIL
+
         if (await _db.Users.AnyAsync(
             u => u.Email == email, ct))
-
+        {
             throw new InvalidOperationException(
                 "An account with this email already exists.");
+        }
+
+        // VALIDATE GENDER
+
+        string gender = request.Gender.Trim();
+
+        if (gender != "Male" && gender != "Female")
+        {
+            throw new InvalidOperationException(
+                "Invalid gender selection.");
+        }
+
+        // VALIDATE DATE OF BIRTH
+
+        ValidateDateOfBirth(request.DateOfBirth);
+
+        // GENERATE CUSTOMER CODE
+
+        string customerCode =
+            await GenerateCustomerCodeAsync(ct);
+
+        DateTime now = DateTime.UtcNow;
+
+        // CREATE CUSTOMER
 
         var user = new User
         {
             FullName = request.FullName.Trim(),
+
             Email = email,
-            IsEmailVerified = false  // email not verified yet
+
+            CustomerCode = customerCode,
+
+            PhoneNumber = string.IsNullOrWhiteSpace(
+                request.PhoneNumber)
+                    ? null
+                    : request.PhoneNumber.Trim(),
+
+            DateOfBirth = request.DateOfBirth?.Date,
+
+            Gender = gender,
+
+            Role = "Customer",
+
+            IsActive = true,
+
+            IsDeleted = false,
+
+            IsEmailVerified = false,
+
+            FailedLoginAttempts = 0,
+
+            CreatedAt = now,
+
+            UpdatedAtUtc = null
         };
 
+        // HASH PASSWORD
+
         user.PasswordHash = _hasher.HashPassword(
-            user, request.Password);
+            user,
+            request.Password);
+
+        // GENERATE VERIFICATION CODE
 
         string code = GenerateCode();
 
         user.EmailVerificationCodeHash = HashCode(code);
+
         user.EmailVerificationExpiresAt =
-            DateTime.UtcNow.AddMinutes(10);
+            now.AddMinutes(10);
+
+        // SAVE CUSTOMER
 
         _db.Users.Add(user);
+
         await _db.SaveChangesAsync(ct);
+
+        // SEND VERIFICATION EMAIL
 
         try
         {
             await _email.SendCodeAsync(
-                email, code, "Registration", ct);
+                email,
+                code,
+                "Registration",
+                ct);
         }
         catch
         {
             user.EmailVerificationCodeHash = null;
+
             user.EmailVerificationExpiresAt = null;
-            await _db.SaveChangesAsync(CancellationToken.None);
+
+            await _db.SaveChangesAsync(
+                CancellationToken.None);
 
             throw;
         }
@@ -117,7 +197,8 @@ public class AuthService
     }
 
 
-    // verify email 
+
+    // verify email
     public async Task<string> VerifyEmailAsync(
         VerifyEmailRequest request,
         CancellationToken ct)
@@ -125,7 +206,9 @@ public class AuthService
         string email = NormalizeEmail(request.Email);
 
         var user = await _db.Users.SingleOrDefaultAsync(
-            u => u.Email == email, ct);
+    u => u.Email == email &&
+         !u.IsDeleted,   // Ensure the user is not deleted
+    ct);
 
         if (user == null)
             throw new InvalidOperationException(
@@ -151,72 +234,156 @@ public class AuthService
     }
 
     /// Login Service Section
-    // Login method will return jwt token and user name if login is successful
-    public async Task<(string Token, string Name, string Role)> LoginAsync(
-        LoginRequest request,
-        CancellationToken ct)
+
+    public async Task<(
+        string Token,
+        string Name,
+        string Role,
+        string? ProfileImage)> LoginAsync(
+            LoginRequest request,
+            CancellationToken ct)
     {
         string email = NormalizeEmail(request.Email);
 
         var user = await _db.Users.SingleOrDefaultAsync(
-            u => u.Email == email, ct);
+            u => u.Email == email,
+            ct);
+
+        // ACCOUNT NOT FOUND
 
         if (user == null)
+        {
             throw new InvalidOperationException(
                 "Invalid email or password.");
+        }
+
+        // ACCOUNT DISABLED OR DELETED
+
+        if (!user.IsActive || user.IsDeleted)
+        {
+            throw new InvalidOperationException(
+                "This account is currently unavailable.");
+        }
+
+        // VERIFY PASSWORD
 
         var result = _hasher.VerifyHashedPassword(
-            user, user.PasswordHash, request.Password);
+            user,
+            user.PasswordHash,
+            request.Password);
+
+        // FAILED LOGIN
 
         if (result == PasswordVerificationResult.Failed)
+        {
+            user.FailedLoginAttempts++;
+
+            user.UpdatedAtUtc = DateTime.UtcNow;
+
+            await _db.SaveChangesAsync(ct);
+
             throw new InvalidOperationException(
                 "Invalid email or password.");
+        }
+
+        // EMAIL VERIFICATION
 
         if (!user.IsEmailVerified)
+        {
             throw new InvalidOperationException(
                 "Please verify your email before logging in.");
+        }
 
-        // Generate JWT token for the user
+        DateTime now = DateTime.UtcNow;
+
+        // SUCCESSFUL LOGIN TRACKING
+
+        user.FailedLoginAttempts = 0;
+
+        user.LastLoginAtUtc = now;
+
+        user.UpdatedAtUtc = now;
+
+        // PASSWORD HASH UPGRADE IF REQUIRED
+
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _hasher.HashPassword(
+                user,
+                request.Password);
+        }
+
+        await _db.SaveChangesAsync(ct);
+
+        // CREATE JWT
+
         string token = CreateJwt(user);
 
-        return (token, user.FullName, user.Role);
+        return (
+            token,
+            user.FullName,
+            user.Role,
+            user.ProfileImage
+        );
     }
-
-
 
 
     // Password Service Layer Section
 
     //change password
     public async Task<string> ChangePasswordAsync(
-        int userId,
-        ChangePasswordRequest request,
-        CancellationToken ct)
+    int userId,
+    ChangePasswordRequest request,
+    CancellationToken ct)
     {
         var user = await _db.Users.FindAsync(
             new object[] { userId }, ct);
 
-        if (user == null)
-            throw new InvalidOperationException("User not found.");
+        if (user == null || user.IsDeleted || !user.IsActive)
+        {
+            throw new InvalidOperationException(
+                "User account is unavailable.");
+        }
+
+        // VERIFY CURRENT PASSWORD
 
         if (_hasher.VerifyHashedPassword(
-                user, user.PasswordHash, request.CurrentPassword)
+            user,
+            user.PasswordHash,
+            request.CurrentPassword)
             == PasswordVerificationResult.Failed)
         {
             throw new InvalidOperationException(
                 "Current password is incorrect.");
         }
 
+        // PREVENT SAME PASSWORD
+
         if (_hasher.VerifyHashedPassword(
-                user, user.PasswordHash, request.NewPassword)
+            user,
+            user.PasswordHash,
+            request.NewPassword)
             != PasswordVerificationResult.Failed)
         {
             throw new InvalidOperationException(
                 "New password must be different from the current password.");
         }
 
+        DateTime now = DateTime.UtcNow;
+
+        // UPDATE PASSWORD
+
         user.PasswordHash = _hasher.HashPassword(
-            user, request.NewPassword);
+            user,
+            request.NewPassword);
+
+        // UPDATE SECURITY INFORMATION
+
+        user.LastPasswordChangedAtUtc = now;
+
+        user.FailedLoginAttempts = 0;
+
+        user.UpdatedAtUtc = now;
 
         await _db.SaveChangesAsync(ct);
 
@@ -232,7 +399,11 @@ public class AuthService
         string email = NormalizeEmail(request.Email);
 
         var user = await _db.Users.SingleOrDefaultAsync(
-            u => u.Email == email && u.IsEmailVerified, ct);
+         u => u.Email == email &&
+         u.IsEmailVerified &&
+         u.IsActive &&
+         !u.IsDeleted,
+         ct);
 
         // Same response for all 
         const string response =
@@ -274,7 +445,11 @@ public class AuthService
         string email = NormalizeEmail(request.Email);
 
         var user = await _db.Users.SingleOrDefaultAsync(
-            u => u.Email == email && u.IsEmailVerified, ct);
+         u => u.Email == email &&
+         u.IsEmailVerified &&
+         u.IsActive &&
+         !u.IsDeleted,
+          ct);
 
         if (user == null ||
             user.PasswordResetExpiresAt <= DateTime.UtcNow ||
@@ -290,27 +465,43 @@ public class AuthService
 
     ///Reset password 
     public async Task<string> ResetPasswordAsync(
-        ResetPasswordRequest request,
-        CancellationToken ct)
+    ResetPasswordRequest request,
+    CancellationToken ct)
     {
         string email = NormalizeEmail(request.Email);
 
         var user = await _db.Users.SingleOrDefaultAsync(
-            u => u.Email == email && u.IsEmailVerified, ct);
+            u => u.Email == email &&
+                 u.IsEmailVerified &&
+                 u.IsActive &&
+                 !u.IsDeleted,
+            ct);
 
         if (user == null ||
             user.PasswordResetExpiresAt <= DateTime.UtcNow ||
-            !CodeMatches(user.PasswordResetCodeHash, request.Code))
+            !CodeMatches(
+                user.PasswordResetCodeHash,
+                request.Code))
         {
             throw new InvalidOperationException(
                 "Invalid or expired reset code.");
         }
 
+        DateTime now = DateTime.UtcNow;
+
         user.PasswordHash = _hasher.HashPassword(
-            user, request.NewPassword);
+            user,
+            request.NewPassword);
 
         user.PasswordResetCodeHash = null;
+
         user.PasswordResetExpiresAt = null;
+
+        user.LastPasswordChangedAtUtc = now;
+
+        user.FailedLoginAttempts = 0;
+
+        user.UpdatedAtUtc = now;
 
         await _db.SaveChangesAsync(ct);
 
@@ -355,4 +546,31 @@ public class AuthService
         // Generate the JWT token string and return it
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+
+
+
+    // customer code generator
+
+
+    private async Task<string> GenerateCustomerCodeAsync(
+        CancellationToken ct)
+    {
+        string customerCode;
+
+        do
+        {
+            string randomPart = Guid.NewGuid()
+                .ToString("N")[..12]
+                .ToUpperInvariant();
+
+            customerCode = $"CUS-{randomPart}";
+
+        }
+        while (await _db.Users.AnyAsync(
+            u => u.CustomerCode == customerCode, ct));
+
+        return customerCode;
+    }
+
+
 }

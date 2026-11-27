@@ -28,15 +28,14 @@ public class ProductFormModel : PageModel
 
     public bool IsEdit { get; private set; }
 
-    public int CategoryId { get; set; }
-    public int BrandId { get; set; }
-
-    // Category and Brand dropdown data
     public List<CategoryDto> Categories { get; private set; } = [];
 
     public List<BrandDto> Brands { get; private set; } = [];
 
-    // ADD OR EDIT PRODUCT
+    // =====================================================
+    // GET: ADD OR EDIT PRODUCT
+    // =====================================================
+
     public async Task<IActionResult> OnGetAsync(
         int? id,
         CancellationToken ct)
@@ -44,16 +43,23 @@ public class ProductFormModel : PageModel
         if (!IsAdmin())
             return RedirectToPage("/LoginPage");
 
+        IsEdit = id.HasValue;
+
         try
         {
-            // Load categories and brands first
             await LoadCatalogAsync(ct);
 
-            // Add new product
             if (id is null)
-                return Page();
+            {
+                Input = new ProductFormInput
+                {
+                    IsActive = true,
+                    MinimumStockLevel = 5
+                };
 
-            // Edit existing product
+                return Page();
+            }
+
             var product = await _products.GetByIdAsync(
                 id.Value,
                 Token(),
@@ -62,16 +68,26 @@ public class ProductFormModel : PageModel
             if (product is null)
                 return NotFound();
 
-            IsEdit = true;
-
             Input = new ProductFormInput
             {
                 Name = product.Name,
-                Description = product.Description,
-                Price = product.Price,
-                StockQuantity = product.StockQuantity,
+                Description = product.Description ?? "",
 
-                // Existing category and brand selection
+                SKU = product.SKU,
+                Slug = product.Slug,
+
+                Price = product.Price,
+                CompareAtPrice = product.CompareAtPrice,
+                CostPrice = product.CostPrice ?? 0,
+
+                Weight = product.Weight,
+                WarrantyMonths = product.WarrantyMonths,
+
+                StockQuantity = product.StockQuantity,
+                MinimumStockLevel = product.MinimumStockLevel,
+
+                IsNewArrival = product.IsNewArrival,
+
                 CategoryId = product.CategoryId,
                 BrandId = product.BrandId,
 
@@ -87,11 +103,15 @@ public class ProductFormModel : PageModel
         catch (HttpRequestException ex)
         {
             ErrorMessage = ex.Message;
+
             return Page();
         }
     }
 
-    // LOAD CATEGORY AND BRAND DATA
+    // =====================================================
+    // LOAD CATEGORY AND BRAND
+    // =====================================================
+
     private async Task LoadCatalogAsync(
         CancellationToken ct)
     {
@@ -100,8 +120,11 @@ public class ProductFormModel : PageModel
         Brands = await _shopping.GetBrandsAsync(ct);
     }
 
+    // =====================================================
     // POST: SAVE PRODUCT
-    public async Task<IActionResult> OnPostAsync(
+    // =====================================================
+
+    public async Task<IActionResult> OnPostSaveAsync(
         int? id,
         CancellationToken ct)
     {
@@ -110,7 +133,6 @@ public class ProductFormModel : PageModel
 
         IsEdit = id.HasValue;
 
-        // Validation check
         if (!ModelState.IsValid)
         {
             await LoadCatalogAsync(ct);
@@ -123,12 +145,9 @@ public class ProductFormModel : PageModel
 
         try
         {
-            ProductDto saved;
-
             if (id.HasValue)
             {
-                // Update existing product
-                saved = await _products.UpdateAsync(
+                await _products.UpdateAsync(
                     id.Value,
                     Input,
                     Token(),
@@ -136,21 +155,22 @@ public class ProductFormModel : PageModel
             }
             else
             {
-                // Create new product
-                saved = await _products.CreateAsync(
+                await _products.CreateAsync(
                     Input,
                     Token(),
                     ct);
             }
 
-            // Product saved successfully
+            TempData["SuccessMessage"] = IsEdit
+                ? "Product updated successfully."
+                : "Product added successfully.";
+
             return RedirectToPage("/Dashboard");
         }
         catch (HttpRequestException ex)
         {
             ErrorMessage = ex.Message;
 
-            // Reload dropdown data before rendering page
             await LoadCatalogAsync(ct);
 
             ExistingImageUrl =
@@ -160,13 +180,15 @@ public class ProductFormModel : PageModel
         }
     }
 
-    // GET AUTH TOKEN
+    // =====================================================
+    // AUTHENTICATION
+    // =====================================================
+
     private string Token()
     {
         return HttpContext.Session.GetString("AuthToken")!;
     }
 
-    // CHECK ADMIN LOGIN
     private bool IsAdmin()
     {
         return

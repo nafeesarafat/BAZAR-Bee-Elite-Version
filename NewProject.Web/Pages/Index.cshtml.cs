@@ -21,7 +21,9 @@ public class IndexModel : PageModel
 
     public List<ProductDto> Products { get; set; } = [];
 
+    public List<ProductDto> GamingProducts { get; set; } = [];
     public List<CategoryDto> Categories { get; set; } = [];
+
 
     public string? ErrorMessage { get; set; }
 
@@ -76,20 +78,50 @@ public class IndexModel : PageModel
 
 
     public async Task<IActionResult> OnGetAsync(
-        CancellationToken ct)
+    CancellationToken ct)
     {
         try
         {
+            // Load normal homepage products
             Products = await _shopping.GetProductsAsync(
                 CategoryId,
                 BrandId,
                 Search,
                 ct);
+
+            // Load all products separately for gaming section
+            var allProducts = Products;
+
+            // If homepage is filtered, fetch all products again
+            if (CategoryId.HasValue ||
+                BrandId.HasValue ||
+                !string.IsNullOrWhiteSpace(Search))
+            {
+                allProducts = await _shopping.GetProductsAsync(
+                    ct: ct);
+            }
+
+            // Select gaming products using category name
+            GamingProducts = allProducts
+                .Where(p =>
+                    p.CategoryName != null &&
+                    (
+                        p.CategoryName.Contains(
+                            "Gaming",
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        p.CategoryName.Contains(
+                            "Game",
+                            StringComparison.OrdinalIgnoreCase)
+                    ))
+                .ToList();
         }
         catch (HttpRequestException)
         {
             ErrorMessage =
                 "Unable to load products. Please try again later.";
+
+            GamingProducts = [];
         }
 
         try

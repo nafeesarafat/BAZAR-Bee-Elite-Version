@@ -19,7 +19,8 @@ public class RegistrationEndpointController : ControllerBase
 
     [HttpPost("registration")]
     public async Task<IActionResult> Registration(
-        RegistrationRequest request, CancellationToken ct)
+    [FromForm] RegistrationRequest request,
+    CancellationToken ct)
     {
         try
         {
@@ -31,7 +32,9 @@ public class RegistrationEndpointController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new MessageResponse
-            { Message = ex.Message });
+            {
+                Message = ex.Message
+            });
         }
     }
 

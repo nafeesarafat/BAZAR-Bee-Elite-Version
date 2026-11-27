@@ -21,6 +21,13 @@ builder.Services.AddHttpClient<ProductApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
 });
 
+// ADMIN DASHBOARD API
+builder.Services.AddHttpClient<AdminDashboardApiClient>(
+    client =>
+    {
+        client.BaseAddress = new Uri(apiBaseUrl);
+    });
+
 // SESSION
 builder.Services.AddDistributedMemoryCache();
 

@@ -1,6 +1,8 @@
 ﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http;
 using NewProject.UI.Models;
+using System.Globalization;
 
 namespace NewProject.UI.Services;
 
@@ -226,21 +228,74 @@ public class ShoppingApiClient
     }
 
     // UPDATE PROFILE
-    public async Task UpdateProfileAsync(
+
+    public async Task<CustomerProfileDto> UpdateProfileAsync(
         UpdateProfileInput input,
         string token,
+        IFormFile? profileImage = null,
         CancellationToken ct = default)
     {
         using var request = Create(
-            HttpMethod.Put, "api/account/me", token);
+            HttpMethod.Put,
+            "api/account/me",
+            token);
 
-        request.Content = JsonContent.Create(input);
+        using var content = new MultipartFormDataContent();
+
+        content.Add(
+            new StringContent(input.FullName),
+            "FullName");
+
+        content.Add(
+            new StringContent(input.Gender),
+            "Gender");
+
+        if (!string.IsNullOrWhiteSpace(input.PhoneNumber))
+        {
+            content.Add(
+                new StringContent(input.PhoneNumber),
+                "PhoneNumber");
+        }
+
+        if (input.DateOfBirth.HasValue)
+        {
+            content.Add(
+                new StringContent(
+                    input.DateOfBirth.Value.ToString(
+                        "yyyy-MM-dd",
+                        CultureInfo.InvariantCulture)),
+                "DateOfBirth");
+        }
+
+        if (profileImage != null)
+        {
+            var stream = profileImage.OpenReadStream();
+
+            var fileContent = new StreamContent(stream);
+
+            fileContent.Headers.ContentType =
+                new MediaTypeHeaderValue(
+                    profileImage.ContentType);
+
+            content.Add(
+                fileContent,
+                "ProfileImage",
+                profileImage.FileName);
+        }
+
+        request.Content = content;
 
         using var response = await _http.SendAsync(
-            request, ct);
+            request,
+            ct);
 
         await EnsureSuccess(response, ct);
+
+        return (await response.Content.ReadFromJsonAsync<
+            CustomerProfileDto>(
+                cancellationToken: ct))!;
     }
+
 
     // JWT REQUEST HELPER
     private static HttpRequestMessage Create(

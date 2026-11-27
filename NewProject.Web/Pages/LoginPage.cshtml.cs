@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using NewProject.UI.Services;
 
@@ -65,7 +64,10 @@ public class LoginPageModel : AuthPageModel
             HttpContext.Session.SetString(
                 "UserRole", role);
 
-            // 
+            if (!string.IsNullOrWhiteSpace(result.ProfileImage))
+                HttpContext.Session.SetString(
+                    "ProfileImage", result.ProfileImage);
+
             if (isAdmin)
             {
                 return RedirectToPage("/Dashboard");
@@ -82,5 +84,7 @@ public class LoginPageModel : AuthPageModel
 
             return Page();
         }
+
     }
+
 }

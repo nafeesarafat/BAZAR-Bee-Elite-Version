@@ -71,7 +71,7 @@ public class CheckoutRequest
 
 public class OrderItemDto
 {
-    public int ProductId { get; set; }
+    public int? ProductId { get; set; }
     public string ProductName { get; set; } = "";
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
@@ -88,10 +88,4 @@ public class OrderDto
     public string ShippingAddress { get; set; } = "";
     public DateTime CreatedAtUtc { get; set; }
     public List<OrderItemDto> Items { get; set; } = [];
-}
-
-public class UpdateProfileRequest
-{
-    [Required, StringLength(100)]
-    public string FullName { get; set; } = "";
 }

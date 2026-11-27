@@ -153,6 +153,123 @@
 
     </section>
 
+
+
+    <!-- GAMING PRODUCTS SECTION -->
+    
+@if (Model.GamingProducts.Count > 0)
+{
+    <section class="gaming-section">
+
+        <!-- Background Video -->
+        <video class="gaming-background-video"
+               autoplay
+               muted
+               loop
+               playsinline
+               preload="metadata">
+
+            <source src="~/images/videos/Kling AI- Next-Gen AI Video & Image Generator_2.mp4"
+                    type="video/mp4" />
+
+        </video>
+
+        <!-- Gaming Content -->
+        <div class="gaming-content">
+
+            <!-- Simple Heading -->
+            <div class="gaming-header">
+                <h2>GAMING PRODUCTS</h2>
+            </div>
+
+            <!-- Horizontal Product Slider -->
+            <div class="gaming-products-track"
+                 data-gaming-track>
+
+                @foreach (var product in Model.GamingProducts)
+                {
+                    <article class="gaming-product-card">
+
+                        <div class="gaming-product-image">
+
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@Model.GetImageUrl(product.ImageUrl)"
+                                     alt="@product.Name"
+                                     loading="lazy"
+                                     onerror="this.style.display='none'; this.nextElementSibling.hidden=false;" />
+                            }
+
+                            <div class="gaming-no-image" hidden>
+                                <i data-lucide="image"></i>
+                                <span>Image unavailable</span>
+                            </div>
+
+                        </div>
+
+                        <div class="gaming-product-info">
+
+                            <h3 title="@product.Name">
+                                @product.Name
+                            </h3>
+
+                            <p>
+                                @product.Description
+                            </p>
+
+                            <div class="gaming-product-bottom">
+
+                                <strong>
+                                    ৳ @product.Price.ToString("N0")
+                                </strong>
+
+                                <span>
+                                    @(product.StockQuantity > 0
+                                        ? "In Stock"
+                                        : "Out of Stock")
+                                </span>
+
+                            </div>
+
+                            <a asp-page="/ProductDetails"
+                               asp-route-id="@product.Id"
+                               class="gaming-details-button">
+
+                                View Product
+
+                            </a>
+
+                            <form method="post"
+                                  asp-page-handler="AddToCart"
+                                  asp-route-productId="@product.Id">
+
+                                <button type="submit"
+                                        class="gaming-cart-button"
+                                        disabled="@(product.StockQuantity <= 0)">
+
+                                    <i data-lucide="shopping-cart"></i>
+                                    Add to Cart
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+}
+
+
+
+
+
     <!-- POPULAR BRANDS SECTION -->
     <section class="brands-section">
 
@@ -199,6 +316,54 @@
         </div>
 
     </section>
+
+
+
+    <!-- BRAND SHOWCASE VIDEO SECTION -->
+    <section class="brand-video-section">
+
+        <div class="brand-video-wrapper">
+
+            <video class="brand-showcase-video"
+                   autoplay
+                   muted
+                   loop
+                   playsinline
+                   preload="metadata">
+
+                <source src="~/images/videos/Nike. Just Do It. Nike.com.mp4"
+                        type="video/mp4" />
+
+            </video>
+
+            <!-- LEFT SIDE TEXT CONTENT -->
+            <div class="brand-video-content">
+
+                <span class="brand-video-label">
+                    DISCOVER THE NOYA EXPERIENCE
+                </span>
+
+                <h2>
+                    Technology Meets
+                    <span>Everyday Lifestyle.</span>
+                </h2>
+
+                <p>
+                    Discover the products you love, explore leading brands,
+                    and experience a smarter way to shop with NOYA.
+                </p>
+
+                <a href="/Products" class="brand-video-btn">
+                    Explore Collection
+                    <i data-lucide="arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
 
 
     <!-- PRODUCTS SECTION -->
@@ -295,10 +460,15 @@
                                     : product.CategoryName)
                             </span>
 
-                            <h3 title="@product.Name">
+                            <h3 class="product-name" title="@product.Name">
                                 @product.Name
                             </h3>
 
+                            <p class="product-description">
+                                @(string.IsNullOrWhiteSpace(product.Description)
+                                    ? "Discover this product and its features."
+                                    : product.Description)
+                            </p>
 
                             <div class="product-bottom">
 
@@ -314,6 +484,11 @@
 
                             </div>
 
+                            <a asp-page="/ProductDetails"
+                               asp-route-id="@product.Id"
+                               class="product-details-link">
+                                View Details
+                            </a>
 
                             <form method="post"
                                   asp-page-handler="AddToCart"
@@ -395,4 +570,190 @@
 
     </section>
 
+
+  @*Gaming previous*@  
+      
+     
+    
+    <!-- NOYA FULL WIDTH Soccer HERO -->
+    <section class="noya-campaign-hero">
+
+        <!-- Animated GIF Background -->
+        <img class="noya-campaign-bg"
+             src="@Url.Content("~/images/Promotions/Icy Soccer Kick Sequence.gif")"
+             alt="NOYA Campaign" />
+
+        <!-- Image Overlay -->
+        <div class="noya-campaign-overlay"></div>
+
+        <!-- Campaign Content -->
+        <div class="noya-campaign-content">
+
+            <h2 class="noya-campaign-heading">
+                MAKE
+                <br />
+                EVERY DAY
+                <br />
+                <span>EPIC.</span>
+            </h2>
+
+            <p class="noya-campaign-description">
+                Discover technology, lifestyle and everything
+                that moves you forward. Find your next favourite
+                with NOYA.
+            </p>
+
+            <a href="#products" class="noya-campaign-button">
+                EXPLORE COLLECTION
+                <span>↗</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+
+@*  <!-- Noya Story Section -->
+   
+<section class="noya-story">
+    <div class="noya-story-container">
+
+        <div class="noya-story-text">
+
+            <span class="noya-welcome">
+    <span class="welcome-letter" data-letter="W" style="--i:0">W</span>
+    <span class="welcome-letter" data-letter="E" style="--i:1">E</span>
+    <span class="welcome-letter" data-letter="L" style="--i:2">L</span>
+    <span class="welcome-letter" data-letter="C" style="--i:3">C</span>
+    <span class="welcome-letter" data-letter="O" style="--i:4">O</span>
+    <span class="welcome-letter" data-letter="M" style="--i:5">M</span>
+    <span class="welcome-letter" data-letter="E" style="--i:6">E</span>
+    <span class="welcome-to"> TO</span>
+</span>
+
+            <span class="noya-logo-word" aria-label="NOYA">
+                <span class="noya-letter">N</span>
+                <span class="noya-letter">O</span>
+                <span class="noya-letter">Y</span>
+                <span class="noya-letter">A</span>
+            </span>
+
+        </div>
+
+    </div>
+</section> *@
+
+
+
+
 </div>
+
+
+@section Scripts {
+
+    <script src="~/js/gaming-slider.js"
+            asp-append-version="true"></script>
+
+
+
+@* <!-- Noya story script part-->
+    
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const logo = document.querySelector(".noya-logo-word");
+
+    if (!logo) return;
+
+    const letters = Array.from(
+        logo.querySelectorAll(".noya-letter")
+    );
+
+    let previousScroll = window.scrollY;
+    let animationFrame = null;
+    let isActive = false;
+
+    // Activate or reverse the animation
+
+    function setAnimation(active) {
+
+        if (isActive === active) return;
+
+        isActive = active;
+
+        letters.forEach((letter, index) => {
+
+            let delay;
+
+            if (active) {
+                // Down: N -> O -> Y -> A
+                delay = index * 130;
+            }
+            else {
+                // Up: A -> Y -> O -> N
+                delay = (letters.length - 1 - index) * 130;
+            }
+
+            letter.style.transitionDelay = delay + "ms";
+
+        });
+
+        logo.classList.toggle("is-active", active);
+    }
+
+    // Detect scroll direction
+
+    function handleScroll() {
+
+        const currentScroll = window.scrollY;
+
+        const scrollingDown = currentScroll > previousScroll;
+
+        const rect = logo.getBoundingClientRect();
+
+        const triggerPoint = window.innerHeight * 0.72;
+
+        if (scrollingDown && rect.top <= triggerPoint) {
+
+            setAnimation(true);
+
+        }
+        else if (!scrollingDown && rect.top > triggerPoint) {
+
+            setAnimation(false);
+
+        }
+
+        previousScroll = currentScroll;
+    }
+
+    // Smooth and efficient scroll handling
+
+    window.addEventListener("scroll", function () {
+
+        if (animationFrame !== null) return;
+
+        animationFrame = requestAnimationFrame(() => {
+
+            handleScroll();
+
+            animationFrame = null;
+
+        });
+
+    }, { passive: true });
+
+    // Initial state
+
+    if (logo.getBoundingClientRect().top <= window.innerHeight * 0.72) {
+        setAnimation(true);
+    }
+
+});
+</script> *@
+
+
+
+
+}

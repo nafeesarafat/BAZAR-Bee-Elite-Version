@@ -59,9 +59,20 @@ public class AdminAccountSeeder
         var admin = new User
         {
             FullName = fullName,
+
             Email = email,
+
             Role = "Admin",
-            IsEmailVerified = true
+
+            IsEmailVerified = true,
+
+            IsActive = true,
+
+            IsDeleted = false,
+
+            FailedLoginAttempts = 0,
+
+            CreatedAt = DateTime.UtcNow
         };
 
         // Hash password before saving

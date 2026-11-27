@@ -1,11 +1,17 @@
 @using Microsoft.AspNetCore.Http
 @using NewProject.UI.Models
 @inject NewProject.UI.Services.ShoppingApiClient ShoppingApi
+@inject IConfiguration Configuration
 
 @{
     var token = Context.Session.GetString("AuthToken");
     var role = Context.Session.GetString("UserRole");
     var userName = Context.Session.GetString("UserName");
+    var profileImage = Context.Session.GetString("ProfileImage");
+
+    var apiBaseUrl = Configuration["ApiSettings:BaseUrl"] ?? "";
+
+
 
     bool isCustomer =
         !string.IsNullOrWhiteSpace(token) &&
@@ -57,6 +63,11 @@
     <link rel="stylesheet"
           href="~/css/store.css"
           asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/auth.css"
+          asp-append-version="true" />
+
     <link rel="stylesheet"
           href="~/css/store-shopping.css"
           asp-append-version="true" />
@@ -70,7 +81,51 @@
           asp-append-version="true" />
 
     <link rel="stylesheet"
+          href="~/css/store-products.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-header.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
           href="~/css/store-footer.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-search.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/product-details.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+      href="~/css/store-video.css"
+      asp-append-version="true" />
+
+    <link rel="stylesheet"
+      href="~/css/store-statement.css"
+      asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-base.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-tarzan.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/noya-story.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-gaming.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/store-account-profile.css"
           asp-append-version="true" />
  
 </head>
@@ -81,15 +136,7 @@
     <header class="store-header">
 
         <div class="header-inner">
-
-            
-            @* <a asp-page="/Index" class="store-logo">
-                <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
-                     alt="NOYA - Fresh and Modern"
-                     class="noya-logo" />
-            </a> *@
-
-            
+        
             <div class="noya-festive-brand">
 
                 <!-- Left Bengali decoration -->
@@ -101,9 +148,10 @@
                 </div>
 
                 <a asp-page="/Index" class="store-logo">
-                    <img src="~/images/logo/NOYA Fresh & Modern Logo (1).png"
-                         alt="NOYA - Fresh and Modern"
-                         class="noya-logo" />
+                    <img src="~/images/logo/NOYA_ Enchanted Garden Logo.png"
+                         asp-append-version="true"
+                         alt="NOYA"
+                         class="store-navbar-logo" />
                 </a>
 
                 <!-- Right Bengali decoration -->
@@ -120,6 +168,20 @@
 
             @* Navabar *@
             <nav class="main-navigation">
+
+
+                @* TARZAN WALKING TRACK *@
+                <div class="navbar-tarzan" aria-hidden="true">
+                    <img src="~/images/animations/Armoured Dragon Fire-Breathing Animation.gif"
+                         asp-append-version="true"
+                         class="navbar-tarzan"
+                         alt=""
+                         draggable="false" />
+                </div>
+
+                @*end*@
+
+
 
                 <a asp-page="/Index" class="nav-link active">
                     Home
@@ -209,9 +271,9 @@
 
 
             @* search*@
-
+                        
             <form method="get"
-                  asp-page="/Index"
+                  asp-page="/Search"
                   class="header-search">
 
                 <i data-lucide="search"></i>
@@ -219,7 +281,8 @@
                 <input type="search"
                        name="Search"
                        value="@Context.Request.Query["Search"]"
-                       placeholder="Search products..." />
+                       placeholder="Search products..."
+                       required />
 
                 <button type="submit" aria-label="Search">
                     <i data-lucide="arrow-right"></i>
@@ -228,52 +291,168 @@
             </form>
 
 
+
+            
+            
+            
             <div class="header-actions">
 
+                @* Customer account *@
                 @if (isCustomer)
                 {
-                    <a asp-page="/Account"
-                       class="icon-action"
-                       title="My Account">
-                        <i data-lucide="user-round"></i>
-                    </a>
+                    <details class="profile-menu-wrapper">
 
-                    @if (!string.IsNullOrWhiteSpace(userName))  // show account name along
+                        
+                        <summary class="icon-action profile-menu-trigger"
+                                 title="My Account"
+                                 aria-label="My Account">
+                            @if (!string.IsNullOrWhiteSpace(profileImage))
+                            {
+                                <img src="@($"{apiBaseUrl.TrimEnd('/')}{profileImage}")"
+                                     alt="Profile"
+                                     class="navbar-profile-avatar" />
+                            }
+                            else
+                            {
+                                <i data-lucide="user-round"></i>
+                            }
+                        </summary>
+
+
+                        
+                        <div class="profile-menu">
+
+                            <a asp-page="/Account"
+                               class="profile-menu-link">
+
+                                <i data-lucide="user-round"></i>
+                                <span>My Profile</span>
+
+                            </a>
+
+                            <a asp-page="/Order"
+                               class="profile-menu-link">
+
+                                <i data-lucide="package"></i>
+                                <span>My Orders</span>
+
+                            </a>
+
+                            <a asp-page="/Cart"
+                               class="profile-menu-link">
+
+                                <i data-lucide="shopping-cart"></i>
+                                <span>My Cart</span>
+
+                            </a>
+
+                            <form method="post"
+                                  asp-page="/Index"
+                                  asp-page-handler="Logout">
+
+                                <button type="submit"
+                                        class="profile-menu-link logout-link">
+
+                                    <i data-lucide="log-out"></i>
+                                    <span>Logout</span>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                    </details>
+
+                    @if (!string.IsNullOrWhiteSpace(userName))
                     {
                         <span class="account-name">@userName</span>
                     }
-
-                    <a asp-page="/Cart"
-                       class="icon-action cart-action"
-                       title="Shopping Cart">
-                        <i data-lucide="shopping-cart"></i>
-                    </a>
                 }
+
+                @* Admin account *@
                 else if (isAdmin)
                 {
-                    <a asp-page="/Dashboard"
-                       class="icon-action"
-                       title="Admin Dashboard">
-                        <i data-lucide="layout-dashboard"></i>
-                    </a>
+                    <details class="profile-menu-wrapper">
 
-                    @if (!string.IsNullOrWhiteSpace(userName))  // show account name along
+                        <summary class="icon-action profile-menu-trigger"
+                                 title="My Account"
+                                 aria-label="My Account">
+                            @if (!string.IsNullOrWhiteSpace(profileImage))
+                            {
+                                <img src="@($"{apiBaseUrl.TrimEnd('/')}{profileImage}")"
+                                     alt="Profile"
+                                     class="navbar-profile-avatar" />
+                            }
+                            else
+                            {
+                                <i data-lucide="user-round"></i>
+                            }
+                        </summary>
+
+                        <div class="profile-menu">
+
+                            <a asp-page="/Dashboard"
+                               class="profile-menu-link">
+
+                                <i data-lucide="layout-dashboard"></i>
+                                <span>My Dashboard</span>
+
+                            </a>
+
+                            <form method="post"
+                                  asp-page="/Index"
+                                  asp-page-handler="Logout">
+
+                                <button type="submit"
+                                        class="profile-menu-link logout-link">
+
+                                    <i data-lucide="log-out"></i>
+                                    <span>Logout</span>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </details>
+
+                    @if (!string.IsNullOrWhiteSpace(userName))
                     {
                         <span class="account-name">@userName</span>
                     }
                 }
+
+                @* Guest login with original jumping monkey *@
                 else
                 {
                     <a asp-page="/LoginPage"
-                       class="icon-action"
-                       title="Sign In">
-                        <i data-lucide="user-round"></i>
+                       class="login-monkey-link"
+                       title="Login">
+
+                        <img src="~/images/Animated Monkey King Jump Sequence-2.gif"
+                             alt="Login"
+                             class="login-monkey" />
+
+                        <span>Login</span>
+
                     </a>
                 }
 
+                @* Cart always visible *@
+                <a asp-page="/Cart"
+                   class="icon-action cart-action"
+                   title="Shopping Cart">
+
+                    <i data-lucide="shopping-cart"></i>
+
+                </a>
+
             </div>
 
-        </div>
+
 
 
         <!-- mobile navigation -->
@@ -478,5 +657,7 @@
             });
     </script>
     
+
+
 </body>
 </html>

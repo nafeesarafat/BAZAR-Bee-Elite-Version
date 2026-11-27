@@ -52,6 +52,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // services
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ProfileImageStorage>();
 builder.Services.AddScoped<GmailEmailSender>();
 builder.Services.AddScoped<AdminAccountSeeder>();
 
@@ -97,19 +98,29 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Apply pending schema changes before the startup seeder queries the database.
+// Apply pending schema changes when the configured database is reachable.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider
         .GetRequiredService<AppDbContext>();
 
-    await db.Database.MigrateAsync();
+    if (!await db.Database.CanConnectAsync())
+    {
+        app.Logger.LogError(
+            "The configured SQL Server database is unreachable. " +
+            "Skipping migrations and admin seeding; database-backed endpoints " +
+            "will remain unavailable until SQL Server access is fixed.");
+    }
+    else
+    {
+        await db.Database.MigrateAsync();
 
-    // Create built-in admin account if it does not exist.
-    var seeder = scope.ServiceProvider
-        .GetRequiredService<AdminAccountSeeder>();
+        // Create built-in admin account if it does not exist.
+        var seeder = scope.ServiceProvider
+            .GetRequiredService<AdminAccountSeeder>();
 
-    await seeder.SeedAsync();
+        await seeder.SeedAsync();
+    }
 }
 
 app.UseHttpsRedirection();
