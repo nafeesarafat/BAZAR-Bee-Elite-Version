@@ -17,6 +17,7 @@ public class AuthApiClient
 	}
 
 
+
     public async Task<(bool Success, string Message, string? Token, string? Name, string? Role, string? ProfileImage)>
         PostAsync(
             string endpoint,
@@ -41,7 +42,7 @@ public class AuthApiClient
             cancellationToken: ct);
 
         return (
-            response.IsSuccessStatusCode && result?.Success == true,
+            response.IsSuccessStatusCode,
             result?.Message ?? "Something went wrong.",
             result?.Token,
             result?.Name,
@@ -49,6 +50,7 @@ public class AuthApiClient
             result?.ProfileImage
         );
     }
+
 
     public async Task<(bool Success, string Message)> PostRegistrationAsync(
     string endpoint,

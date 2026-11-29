@@ -254,9 +254,7 @@
 
                 </div>
 
-                <a asp-page="/Index"
-                   asp-fragment="about"
-                   class="nav-link">
+                <a asp-page="/About" class="nav-link">
                     About
                 </a>
 
@@ -644,7 +642,7 @@
     </footer>
 
 
-
+    @await RenderSectionAsync("Styles", required: false)
     @await RenderSectionAsync("Scripts", required: false)
 
     <script src="https://unpkg.com/lucide@latest"></script>

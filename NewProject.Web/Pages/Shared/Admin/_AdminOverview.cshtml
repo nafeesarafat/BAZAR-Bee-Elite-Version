@@ -37,15 +37,15 @@
 
         @{
             var total = Model.InventorySummary.TotalProducts > 0 ? Model.InventorySummary.TotalProducts : 1;
-            var inPct = (double)Model.InventorySummary.InStockCount / total * 100;
-            var lowPct = (double)Model.InventorySummary.LowStockCount / total * 100;
-            var outPct = (double)Model.InventorySummary.OutOfStockCount / total * 100;
+            var in_stock = (double)Model.InventorySummary.InStockCount / total * 100;
+            var low_stock = (double)Model.InventorySummary.LowStockCount / total * 100;
+            var out_of_stock = (double)Model.InventorySummary.OutOfStockCount / total * 100;
         }
 
         <div class="noya-inventory-summary-bars">
-            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-green" style="width:@inPct.ToString("0.##")%"></div>
-            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-yellow" style="width:@lowPct.ToString("0.##")%"></div>
-            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-red" style="width:@outPct.ToString("0.##")%"></div>
+            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-green" style="width:@in_stock.ToString("0.##")%"></div>
+            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-yellow" style="width:@low_stock.ToString("0.##")%"></div>
+            <div class="noya-inventory-summary-bar noya-inventory-summary-bar-red" style="width:@out_of_stock.ToString("0.##")%"></div>
         </div>
 
         <div class="noya-inventory-summary-legend">
@@ -57,7 +57,7 @@
 
 </section>
 
-<!-- STATISTICS - ALL 8 CARDS IN ONE ROW -->
+<!-- STATISTICS ALL 8 CARDS -->
 
 <section class="sn-stats-grid" id="customer-statistics">
 
