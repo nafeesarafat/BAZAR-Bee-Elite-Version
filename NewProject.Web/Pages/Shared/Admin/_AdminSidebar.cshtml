@@ -25,6 +25,11 @@
         ".gif"
     };
 
+    var currentPath = Context.Request.Path.Value ?? "";
+    var isAddProductPage =
+        currentPath.Equals("/AddProduct",
+            StringComparison.OrdinalIgnoreCase);
+
     List<(string Name, string Url)> wallpapers = [];
 
     if (System.IO.Directory.Exists(wallpaperFolder))
@@ -96,10 +101,19 @@
 
             </button>
 
+            
             <div class="sn-submenu sn-submenu-open"
                  data-nav-menu="catalogue">
 
-                <a href="#products" class="sn-sub-link">
+                <a asp-page="/AddProduct"
+                   class="sn-sub-link @(isAddProductPage ? "sn-sub-link-active" : "")">
+
+                    <i class="fa-solid fa-plus"></i>
+                    Add Product
+
+                </a>
+
+                <a href="/dashboard#products" class="sn-sub-link">
                     Products
                 </a>
 
@@ -112,6 +126,7 @@
                 </a>
 
             </div>
+
 
             <button class="sn-nav-link sn-nav-toggle"
                     type="button"

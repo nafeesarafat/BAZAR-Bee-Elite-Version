@@ -117,6 +117,12 @@
                                 @product.Name
                             </h3>
 
+                            <p class="product-description">
+                                @(string.IsNullOrWhiteSpace(product.Description)
+                                    ? "Discover this product and its features."
+                                    : product.Description)
+                            </p>
+
                             <div class="product-bottom">
 
                                 <span class="product-price">
@@ -130,6 +136,12 @@
                                 </span>
 
                             </div>
+
+                            <a asp-page="/ProductDetails"
+                               asp-route-id="@product.Id"
+                               class="product-details-link">
+                                View Details
+                            </a>
 
                             <form method="post"
                                   asp-page-handler="AddToCart"

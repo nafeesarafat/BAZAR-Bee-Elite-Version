@@ -124,14 +124,24 @@
 <section class="sn-panel sn-table-panel"
          id="recent-orders">
 
+    
     <div class="sn-panel-heading">
 
         <div>
-            <h2>Recent Orders</h2>
-            <p>Latest customer purchases</p>
+            <h2>Recent Products</h2>
+            <p>Recently added products in your store</p>
         </div>
 
+        <a asp-page="/AddProduct"
+           class="ap-dashboard-add-button">
+
+            <i class="fa-solid fa-plus"></i>
+            Add New Product
+
+        </a>
+
     </div>
+
 
     <div class="sn-table-wrapper">
 
@@ -203,11 +213,6 @@
             <p>Recently added products in your store</p>
         </div>
 
-        <a asp-page="/ProductForm" class="sn-primary-button">
-            <i class="fa-solid fa-plus"></i>
-            Add Product
-        </a>
-
     </div>
 
     <div class="sn-table-wrapper">
@@ -267,12 +272,6 @@
 
                         <td>
                             <div class="sn-product-actions">
-                                <a asp-page="/ProductForm"
-                                   asp-route-id="@product.Id"
-                                   class="sn-edit-link">
-                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
-                                    Edit
-                                </a>
 
                                 <form method="post"
                                       asp-page-handler="Delete"

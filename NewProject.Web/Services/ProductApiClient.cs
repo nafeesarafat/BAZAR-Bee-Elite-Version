@@ -95,51 +95,6 @@ public class ProductApiClient
                 cancellationToken: ct);
     }
 
-    // CREATE
-    public async Task<ProductDto> CreateAsync(
-        ProductFormInput input,
-        string token,
-        CancellationToken ct = default)
-    {
-        using var request = Create(
-            HttpMethod.Post,
-            "api/admin/products",
-            token);
-
-        request.Content = JsonContent.Create(input);
-
-        using var response = await _http.SendAsync(request, ct);
-
-        await EnsureSuccess(response, ct);
-
-        return (await response.Content
-            .ReadFromJsonAsync<ProductDto>(
-                cancellationToken: ct))!;
-    }
-
-    // UPDATE
-    public async Task<ProductDto> UpdateAsync(
-        int id,
-        ProductFormInput input,
-        string token,
-        CancellationToken ct = default)
-    {
-        using var request = Create(
-            HttpMethod.Put,
-            $"api/admin/products/{id}",
-            token);
-
-        request.Content = JsonContent.Create(input);
-
-        using var response = await _http.SendAsync(request, ct);
-
-        await EnsureSuccess(response, ct);
-
-        return (await response.Content
-            .ReadFromJsonAsync<ProductDto>(
-                cancellationToken: ct))!;
-    }
-
     // DELETE
     public async Task DeleteAsync(
         int id,
@@ -156,6 +111,29 @@ public class ProductApiClient
         await EnsureSuccess(response, ct);
     }
 
+
+    // CREATE PRODUCT
+    public async Task<ProductDto?> CreateAsync(
+        ProductInsertRequestDto request,
+        string token,
+        CancellationToken ct = default)
+    {
+        using var httpRequest = Create(
+            HttpMethod.Post,
+            "api/admin/products",
+            token);
+
+        httpRequest.Content = JsonContent.Create(request);
+
+        using var response = await _http.SendAsync(
+            httpRequest, ct);
+
+        await EnsureSuccess(response, ct);
+
+        return await response.Content
+            .ReadFromJsonAsync<ProductDto>(
+                cancellationToken: ct);
+    }
 
     // add jwt to request
     private static HttpRequestMessage Create(

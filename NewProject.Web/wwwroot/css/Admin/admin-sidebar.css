@@ -340,3 +340,14 @@
         transform: translateY(0);
     }
 }
+
+.sn-sub-link-active {
+    color: #087b40 !important;
+    background: #e8f7ee;
+    font-weight: 700;
+}
+
+.sn-sub-link i {
+    margin-right: 7px;
+    font-size: 11px;
+}

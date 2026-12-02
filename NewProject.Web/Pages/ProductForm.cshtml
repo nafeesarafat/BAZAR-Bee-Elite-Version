@@ -2,19 +2,20 @@
 @model NewProject.UI.Pages.ProductFormModel
 
 @{
-    ViewData["Title"] = Model.IsEdit
-        ? "Edit Product"
-        : "Add Product";
+    ViewData["Title"] = RouteData.Values["id"] is null
+        ? "Add Product"
+        : "Edit Product";
 
     Layout = "_AdminLayout";
 
     var id = RouteData.Values["id"];
-    var isEdit = id is not null;
 }
 
 <div class="admin-shell">
 
-    <partial name="Admin/_AdminSidebar" />
+    <partial name="_AdminSidebar" />   
+    @* This line includes the admin sidebar partial view, which provides navigation links for the admin interface. *@
+
 
     <main class="admin-main form-main">
 
@@ -24,7 +25,7 @@
                 <span class="eyebrow">PRODUCT CATALOGUE</span>
 
                 <h1>
-                    @(isEdit ? "Edit Product" : "Add Product")
+                    @(id is null ? "Add Product" : "Edit Product")
                 </h1>
             </div>
 
@@ -50,54 +51,37 @@
             <div class="panel-heading">
                 <div>
                     <h2>Product Information</h2>
-                    <p>Manage all product information and specifications.</p>
+                    <p>
+                        Enter the product details below.
+                    </p>
                 </div>
             </div>
 
-            <form method="post"
-                  asp-page-handler="Save"
-                  asp-route-id="@id"
-                  class="product-form">
+            <form method="post" class="product-form">
 
                 <div class="form-grid">
 
-                    <!-- BASIC INFORMATION -->
-
                     <div class="form-field full">
-                        <label asp-for="Input.Name">Product Name</label>
+
+                        <label asp-for="Input.Name">
+                            Product Name
+                        </label>
 
                         <input asp-for="Input.Name"
                                placeholder="Enter product name" />
 
                         <span asp-validation-for="Input.Name"></span>
+
                     </div>
 
                     <div class="form-field">
-                        <label asp-for="Input.SKU">SKU</label>
 
-                        <input asp-for="Input.SKU"
-                               placeholder="e.g. NOYA-PHN-001" />
-
-                        <span asp-validation-for="Input.SKU"></span>
-                    </div>
-
-                    <div class="form-field">
-                        <label asp-for="Input.Slug">Product Slug</label>
-
-                        <input asp-for="Input.Slug"
-                               placeholder="e.g. samsung-galaxy-s25" />
-
-                        <span asp-validation-for="Input.Slug"></span>
-
-                        <small>Leave empty to generate from product name.</small>
-                    </div>
-
-                    <!-- CATEGORY AND BRAND -->
-
-                    <div class="form-field">
-                        <label asp-for="Input.CategoryId">Category</label>
+                        <label asp-for="Input.CategoryId">
+                            Category
+                        </label>
 
                         <select asp-for="Input.CategoryId">
+
                             <option value="0">Select Category</option>
 
                             @foreach (var category in Model.Categories)
@@ -106,15 +90,21 @@
                                     @category.Name
                                 </option>
                             }
+
                         </select>
 
                         <span asp-validation-for="Input.CategoryId"></span>
+
                     </div>
 
                     <div class="form-field">
-                        <label asp-for="Input.BrandId">Brand</label>
+
+                        <label asp-for="Input.BrandId">
+                            Brand
+                        </label>
 
                         <select asp-for="Input.BrandId">
+
                             <option value="0">Select Brand</option>
 
                             @foreach (var brand in Model.Brands)
@@ -123,15 +113,18 @@
                                     @brand.Name
                                 </option>
                             }
+
                         </select>
 
                         <span asp-validation-for="Input.BrandId"></span>
+
                     </div>
 
-                    <!-- PRICING -->
-
                     <div class="form-field">
-                        <label asp-for="Input.Price">Selling Price (৳)</label>
+
+                        <label asp-for="Input.Price">
+                            Price (৳)
+                        </label>
 
                         <input asp-for="Input.Price"
                                type="number"
@@ -140,80 +133,11 @@
                                placeholder="0.00" />
 
                         <span asp-validation-for="Input.Price"></span>
+
                     </div>
 
                     <div class="form-field">
-                        <label asp-for="Input.CompareAtPrice">
-                            Compare At Price (৳)
-                        </label>
 
-                        <input asp-for="Input.CompareAtPrice"
-                               type="number"
-                               min="0"
-                               step="0.01"
-                               placeholder="Original price" />
-
-                        <span asp-validation-for="Input.CompareAtPrice"></span>
-                    </div>
-
-                    <div class="form-field">
-                        <label asp-for="Input.CostPrice">
-                            Cost Price (৳)
-                        </label>
-
-                        <input asp-for="Input.CostPrice"
-                               type="number"
-                               min="0"
-                               step="0.01"
-                               placeholder="Purchase cost" />
-
-                        <span asp-validation-for="Input.CostPrice"></span>
-                    </div>
-
-                    <div class="form-field">
-                        <label>Discount Percentage</label>
-
-                        <input id="discountPreview"
-                               type="text"
-                               value="0%"
-                               readonly />
-
-                        <small>Automatically calculated.</small>
-                    </div>
-
-                    <!-- PHYSICAL INFORMATION -->
-
-                    <div class="form-field">
-                        <label asp-for="Input.Weight">
-                            Weight (KG)
-                        </label>
-
-                        <input asp-for="Input.Weight"
-                               type="number"
-                               min="0.001"
-                               step="0.001"
-                               placeholder="e.g. 0.500" />
-
-                        <span asp-validation-for="Input.Weight"></span>
-                    </div>
-
-                    <div class="form-field">
-                        <label asp-for="Input.WarrantyMonths">
-                            Warranty (Months)
-                        </label>
-
-                        <input asp-for="Input.WarrantyMonths"
-                               type="number"
-                               min="0"
-                               max="1200"
-                               placeholder="e.g. 12" />
-
-                        <span asp-validation-for="Input.WarrantyMonths"></span>
-                    </div>
-
-                    <!-- INVENTORY -->
-
-                    <div class="form-field">
                         <label asp-for="Input.StockQuantity">
                             Stock Quantity
                         </label>
@@ -224,26 +148,11 @@
                                step="1" />
 
                         <span asp-validation-for="Input.StockQuantity"></span>
+
                     </div>
-
-                    <div class="form-field">
-                        <label asp-for="Input.MinimumStockLevel">
-                            Minimum Stock Level
-                        </label>
-
-                        <input asp-for="Input.MinimumStockLevel"
-                               type="number"
-                               min="0"
-                               step="1" />
-
-                        <span asp-validation-for="Input.MinimumStockLevel"></span>
-
-                        <small>Used for low-stock warnings.</small>
-                    </div>
-
-                    <!-- DESCRIPTION -->
 
                     <div class="form-field full">
+
                         <label asp-for="Input.Description">
                             Description
                         </label>
@@ -253,11 +162,11 @@
                                   placeholder="Enter product description"></textarea>
 
                         <span asp-validation-for="Input.Description"></span>
+
                     </div>
 
-                    <!-- IMAGE -->
-
                     <div class="form-field full">
+
                         <label asp-for="Input.ImageUrl">
                             Product Image URL
                         </label>
@@ -271,23 +180,19 @@
                         @if (!string.IsNullOrWhiteSpace(Model.ExistingImageUrl))
                         {
                             <div class="current-image">
+
                                 <p>Product Image Preview</p>
 
                                 <img class="existing-product-image"
                                      src="@Model.ExistingImageUrl"
                                      alt="Product image" />
+
                             </div>
                         }
+
                     </div>
 
-                    <!-- PRODUCT STATUS -->
-
                     <div class="form-field full">
-
-                        <label class="checkbox-label">
-                            <input asp-for="Input.IsNewArrival" />
-                            New Arrival Product
-                        </label>
 
                         <label class="checkbox-label">
                             <input asp-for="Input.IsActive" />
@@ -306,7 +211,7 @@
                     </a>
 
                     <button class="primary-button" type="submit">
-                        @(isEdit ? "Save Changes" : "Save Product")
+                        @(id is null ? "Save Product" : "Save Changes")
                     </button>
 
                 </div>
@@ -320,34 +225,5 @@
 </div>
 
 @section Scripts {
-
     <partial name="_ValidationScriptsPartial" />
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            const price = document.getElementById("Input_Price");
-            const comparePrice = document.getElementById("Input_CompareAtPrice");
-            const preview = document.getElementById("discountPreview");
-
-            function calculateDiscount() {
-
-                const selling = parseFloat(price.value) || 0;
-                const original = parseFloat(comparePrice.value) || 0;
-
-                let discount = 0;
-
-                if (original > selling && selling > 0) {
-                    discount = ((original - selling) / original) * 100;
-                }
-
-                preview.value = discount.toFixed(2) + "%";
-            }
-
-            price.addEventListener("input", calculateDiscount);
-            comparePrice.addEventListener("input", calculateDiscount);
-
-            calculateDiscount();
-        });
-    </script>
 }

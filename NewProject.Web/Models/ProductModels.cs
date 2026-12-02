@@ -1,6 +1,4 @@
 ﻿
-using System.ComponentModel.DataAnnotations;
-
 namespace NewProject.UI.Models;
 
 public class ProductDto
@@ -55,59 +53,22 @@ public class ProductDto
 
     public DateTime? UpdatedAtUtc { get; set; }
 }
-
-
-public class ProductFormInput
+public class ProductInsertRequestDto
 {
-    [Required]
-    [StringLength(160, MinimumLength = 2)]
     public string Name { get; set; } = "";
-
-    [StringLength(2000)]
     public string Description { get; set; } = "";
-
-    [Required]
-    [StringLength(50, MinimumLength = 2)]
-    [RegularExpression(
-        @"^[A-Za-z0-9][A-Za-z0-9\-_]*$")]
     public string SKU { get; set; } = "";
-
-    [StringLength(200)]
-    [RegularExpression(
-        @"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
     public string? Slug { get; set; }
-
-    [Range(typeof(decimal), "0.01", "9999999999999999")]
     public decimal Price { get; set; }
-
-    [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal? CompareAtPrice { get; set; }
-
-    [Range(typeof(decimal), "0", "9999999999999999")]
     public decimal CostPrice { get; set; }
-
-    [Range(typeof(decimal), "0.001", "9999999999")]
     public decimal? Weight { get; set; }
-
-    [Range(0, 1200)]
     public int? WarrantyMonths { get; set; }
-
-    [Range(0, int.MaxValue)]
     public int StockQuantity { get; set; }
-
-    [Range(0, int.MaxValue)]
     public int MinimumStockLevel { get; set; } = 5;
-
     public bool IsNewArrival { get; set; }
-
-    [StringLength(500)]
-    public string? ImageUrl { get; set; }
-
-    public bool IsActive { get; set; } = true;
-
-    [Range(1, int.MaxValue)]
     public int CategoryId { get; set; }
-
-    [Range(1, int.MaxValue)]
     public int BrandId { get; set; }
+    public string? ImageUrl { get; set; }
+    public bool IsActive { get; set; } = true;
 }
